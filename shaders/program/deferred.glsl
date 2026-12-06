@@ -93,6 +93,7 @@ void main() {
 		albedo = max(albedo, vec3(0.0));
 	}
 #endif
+	lm.x = max(lm.x, heldLevel(rel));
 	vec3 colour = lit(albedo, normal, lm, ao, shine, leaf, sunDir, shade);
 	if (!hand) {
 		colour = withMist(colour, rel, sunDir, lm.x);

@@ -50,15 +50,20 @@ float bayer4(vec2 p) {
 
 void main() {
 	vec3 colour = texture(colortex0, uv).rgb;
-	colour += texture(colortex5, uv).rgb * 0.50 * LAMP_GLOW;
+	colour += texture(colortex5, uv).rgb * 0.36 * LAMP_GLOW;
 
-	// the eye closes down in open daylight and opens again at night and under a roof
+	// the eye closes down in open daylight and among many lamps; in the dark it stays as it is, never
+	// wider, or night and a room gone dark would not be dark
 #if defined NETHER || defined END
+	float exposure = 0.95;
+#elif defined DUEL
+	// fixed: when a lamp dies here the place is darker, and stays so
 	float exposure = 0.95;
 #else
 	float height = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
 	float bright = smoothstep(-0.10, 0.28, height) * smoothstep(0.0, 0.75, float(eyeBrightnessSmooth.y) / 240.0);
-	float exposure = mix(0.95, 0.43, bright);
+	float exposure = mix(0.74, 0.40, bright);
+	exposure *= 1.0 - 0.20 * smoothstep(0.55, 1.0, float(eyeBrightnessSmooth.x) / 240.0);
 #endif
 	colour *= exposure;
 	// pressed partly by brightness alone, so a bright surface keeps its own colour instead of bleaching
@@ -79,7 +84,12 @@ void main() {
 	colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.22 * GRADE);
 
 	vec2 mid = uv - 0.5;
+#ifdef DUEL
+	// the edges fall away a little more: the eye stays on the one in front
+	colour *= 1.0 - dot(mid, mid) * 0.62 * VIGNETTE;
+#else
 	colour *= 1.0 - dot(mid, mid) * 0.34 * VIGNETTE;
+#endif
 
 	// a fine ordered grain, as on a printed plate; it also hides banding in the mist
 	float grain = bayer4(gl_FragCoord.xy) - 0.5;

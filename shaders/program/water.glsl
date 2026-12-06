@@ -102,7 +102,7 @@ void main() {
 		float under = lm.y * lm.y;
 #endif
 		vec3 open = (sunLight(sunDir) * 0.30 * shade + skyLight(sunDir) * 1.15) * under;
-		body *= open + lampColour(lm.x) * 0.55 + vec3(0.004, 0.007, 0.008);
+		body *= open + lampColour(max(lm.x, heldLevel(rel))) * 0.55 + vec3(0.004, 0.007, 0.008);
 		// the sun or moon lying on it in a long streak
 		float streak = pow(max(dot(away, lightDir), 0.0), 220.0) * shade;
 		shaded = mix(body, seen, mirror) + sunLight(sunDir) * streak * 2.4;
@@ -114,7 +114,7 @@ void main() {
 		}
 	} else {
 		vec3 albedo = pow(colour.rgb, vec3(2.2));
-		shaded = lit(albedo, n, lm, 1.0, 0.0, 0.0, sunDir, shade);
+		shaded = lit(albedo, n, vec2(max(lm.x, heldLevel(rel)), lm.y), 1.0, 0.0, 0.0, sunDir, shade);
 		// glass keeps a thin sheen of sky
 		float glance = pow(1.0 - max(dot(-dir, n), 0.0), 5.0);
 		shaded += skyColour(reflect(dir, n), sunDir) * glance * 0.35 * lm.y;

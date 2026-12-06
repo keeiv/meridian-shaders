@@ -70,6 +70,60 @@ vec3 skyLight(vec3 sunDir) {
 	return vec3(0.260, 0.205, 0.245);
 }
 
+#elif defined DUEL
+
+// the side of the sea the last of the day lies on
+const vec3 emberSide = vec3(-0.906, 0.0, 0.423);
+
+// a late dusk that does not move on: slate all round, and one low band of ember where the sun went down
+vec3 farColour(vec3 dir, vec3 sunDir) {
+	vec2 flat_ = normalize(dir.xz + vec2(1e-5));
+	float side = pow(max(dot(flat_, emberSide.xz), 0.0), 3.0);
+	vec3 air = pow(fogColor, vec3(2.2)) * 1.6 + vec3(0.016, 0.024, 0.040);
+	return air + vec3(0.300, 0.105, 0.040) * side;
+}
+
+vec3 skyColour(vec3 dir, vec3 sunDir) {
+	vec3 far_ = farColour(dir, sunDir);
+	float up = max(dir.y, 0.0);
+	vec2 flat_ = normalize(dir.xz + vec2(1e-5));
+	float side = pow(max(dot(flat_, emberSide.xz), 0.0), 3.0);
+	// the ember is a thin band on the water: above it the sky is already night
+	vec3 low = far_ + vec3(0.520, 0.170, 0.050) * side * exp(-up * 14.0);
+	vec3 col = mix(vec3(0.0050, 0.0085, 0.0190), low, pow(1.0 - up, 5.0));
+	if (dir.y < 0.0) {
+		col = mix(low, far_ * 0.70, clamp(-dir.y * 3.0, 0.0, 1.0));
+	}
+	if (dir.y > 0.015) {
+		// long bands of cloud, their undersides catching what is left of the light
+		vec2 plane = dir.xz / (dir.y + 0.07);
+		plane.x += frameTimeCounter * 0.003;
+		float band = valueNoise(plane * vec2(0.42, 0.80)) * 0.62
+			+ valueNoise(vec2(plane.x * 0.6 - plane.y, plane.x + plane.y * 0.6) * vec2(0.7, 1.6) + 13.0) * 0.38;
+		band = smoothstep(0.50, 0.92, band) * smoothstep(0.015, 0.26, dir.y);
+		vec3 lit = vec3(0.020, 0.028, 0.044) + vec3(0.340, 0.120, 0.050) * side * exp(-up * 5.0);
+		col = mix(col, lit, band * 0.50);
+	}
+	if (dir.y > 0.0) {
+		vec2 field = dir.xz / (dir.y + 0.45) * 110.0;
+		vec2 cell = floor(field);
+		vec2 place = (vec2(hash12(cell + 1.7), hash12(cell + 9.1)) - 0.5) * 0.6;
+		float star = step(0.982, hash12(cell)) * smoothstep(0.13, 0.03, length(fract(field) - 0.5 - place));
+		star *= 0.35 + 0.65 * hash12(cell + 5.3);
+		col += vec3(0.75, 0.85, 1.0) * star * 0.7 * smoothstep(0.10, 0.5, dir.y) * (1.0 - 0.8 * side);
+	}
+	return col;
+}
+
+// what comes down from overhead: cold, and enough to stand in
+vec3 sunLight(vec3 sunDir) {
+	return vec3(0.34, 0.46, 0.72) * 0.31;
+}
+
+vec3 skyLight(vec3 sunDir) {
+	return vec3(0.060, 0.082, 0.132);
+}
+
 #else
 
 // the colour low on the horizon, which is also the colour of the mist
@@ -79,8 +133,8 @@ vec3 farColour(vec3 dir, vec3 sunDir) {
 	vec2 sunFlat = normalize(sunDir.xz + vec2(1e-5));
 	float side = pow(max(dot(flat_, sunFlat), 0.0), 2.0);
 	// by day the air is blue-grey with the sun behind the eye and pale where the eye looks towards it
-	vec3 day = mix(vec3(0.70, 0.96, 1.26), vec3(1.22, 1.30, 1.32), side * (1.0 - 0.5 * sunDir.y));
-	vec3 col = mix(vec3(0.030, 0.050, 0.064), day, t.x);
+	vec3 day = mix(vec3(0.56, 0.80, 1.10), vec3(1.02, 1.08, 1.08), side * (1.0 - 0.5 * sunDir.y));
+	vec3 col = mix(vec3(0.028, 0.046, 0.062), day, t.x);
 	// the low sun warms the haze on its own side and leaves the other side slate
 	vec3 low = mix(vec3(0.20, 0.25, 0.28), vec3(0.74, 0.47, 0.25), side);
 	col = mix(col, low, t.y * (0.45 + 0.4 * side) * (1.0 - 0.6 * t.z));
@@ -91,7 +145,7 @@ vec3 farColour(vec3 dir, vec3 sunDir) {
 
 vec3 zenithColour(vec3 sunDir) {
 	vec3 t = hour(sunDir);
-	vec3 col = mix(vec3(0.0090, 0.0170, 0.030), vec3(0.180, 0.400, 0.780), t.x);
+	vec3 col = mix(vec3(0.0075, 0.0140, 0.027), vec3(0.150, 0.350, 0.740), t.x);
 	col = mix(col, vec3(0.070, 0.095, 0.160), t.y * 0.55 * (1.0 - t.z));
 	float grey = dot(col, vec3(0.3, 0.5, 0.2));
 	return mix(col, vec3(0.78, 0.90, 0.95) * grey * 1.4 + 0.004, rainStrength * 0.85);
@@ -112,7 +166,8 @@ vec3 skyColour(vec3 dir, vec3 sunDir) {
 		// a flat layer high above: towards the horizon it is seen edge on, and its bands lie level
 		vec2 plane = dir.xz / (dir.y + 0.07);
 		plane.x += frameTimeCounter * 0.004;
-		float band = valueNoise(plane * vec2(0.30, 0.85)) * 0.62 + valueNoise(plane * vec2(0.8, 2.3) + 13.0) * 0.38;
+		float band = valueNoise(plane * vec2(0.42, 0.80)) * 0.62
+			+ valueNoise(vec2(plane.x * 0.6 - plane.y, plane.x + plane.y * 0.6) * vec2(0.7, 1.6) + 13.0) * 0.38;
 		band = smoothstep(0.46 - 0.18 * rainStrength, 0.92, band) * smoothstep(0.015, 0.26, dir.y);
 		vec3 lit = mix(far_ * 1.25 + 0.01, vec3(0.92, 0.62, 0.40), t.y * 0.5 * (1.0 - t.z)) * (0.35 + 0.65 * max(t.x, t.y * 0.8));
 		lit += vec3(0.012, 0.018, 0.024) * t.z;
@@ -156,9 +211,10 @@ vec3 skyColour(vec3 dir, vec3 sunDir) {
 vec3 sunLight(vec3 sunDir) {
 	vec3 t = hour(sunDir);
 	// at noon the sun is some five times the sky: enough for shade to be shade
-	vec3 day = mix(vec3(1.0, 0.50, 0.22) * 1.9, vec3(1.0, 0.91, 0.76) * 2.5, smoothstep(0.02, 0.40, sunDir.y));
-	day *= smoothstep(-0.04, 0.08, sunDir.y);
-	vec3 moon = vec3(0.33, 0.47, 0.62) * 0.24 * smoothstep(0.04, -0.12, sunDir.y);
+	// the low sun comes through a great deal of air: it is warm, and weak until it has climbed a little
+	vec3 day = mix(vec3(1.0, 0.60, 0.34) * 1.0, vec3(1.0, 0.91, 0.76) * 2.5, smoothstep(0.02, 0.42, sunDir.y));
+	day *= smoothstep(-0.04, 0.16, sunDir.y);
+	vec3 moon = vec3(0.30, 0.45, 0.66) * 0.20 * smoothstep(-0.10, -0.24, sunDir.y);
 	// rain and thick air leave little of it
 	return (day + moon) * (1.0 - 0.88 * rainStrength);
 }
@@ -167,8 +223,9 @@ vec3 sunLight(vec3 sunDir) {
 vec3 skyLight(vec3 sunDir) {
 	vec3 t = hour(sunDir);
 	// the open sky lights the shade, and it is blue
-	vec3 col = mix(vec3(0.042, 0.064, 0.086), vec3(0.30, 0.46, 0.74), t.x);
-	col = mix(col, vec3(0.34, 0.33, 0.42), t.y * 0.45 * (1.0 - t.z));
+	vec3 col = mix(vec3(0.030, 0.050, 0.076), vec3(0.30, 0.46, 0.74), t.x);
+	// after sunset the sky's light goes down with the sun: twilight is dimmer than day at every step
+	col = mix(col, vec3(0.20, 0.21, 0.30), t.y * 0.40 * (1.0 - t.z));
 	return col * (1.0 - 0.35 * rainStrength);
 }
 

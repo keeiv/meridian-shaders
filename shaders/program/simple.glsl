@@ -76,7 +76,7 @@ void main() {
 	float under = lm.y * lm.y;
 #endif
 	float open = smoothstep(0.55, 1.0, lm.y);
-	vec3 light = sunLight(sunDir) * 0.42 * open + skyLight(sunDir) * under + lampColour(lm.x)
+	vec3 light = sunLight(sunDir) * 0.42 * open + skyLight(sunDir) * under + lampColour(max(lm.x, heldLevel(rel)))
 		+ vec3(0.0105, 0.0135, 0.0150) + vec3(0.30, 0.34, 0.36) * nightVision;
 	vec3 shaded = albedo * light;
 #endif
