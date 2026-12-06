@@ -10,6 +10,9 @@ float mistAmount(vec3 rel, vec3 sunDir) {
 	return 1.0 - exp(-len * 0.0085 * FOG_AMOUNT);
 #elif defined END
 	return 1.0 - exp(-len * 0.0035 * FOG_AMOUNT);
+#elif defined DUEL
+	// thin close by, so the two who fight are clear to each other, and closing in around the place
+	return 1.0 - exp(-len * len * 0.000055 * FOG_AMOUNT);
 #else
 	vec3 t = hour(sunDir);
 	// the mist burns thin towards noon and comes back with the low sun and the night
@@ -26,7 +29,12 @@ float mistAmount(vec3 rel, vec3 sunDir) {
 // what the game itself says: close fog the world or a mod asks for, darkness, blindness
 float gameFog(float len) {
 	float amount = 0.0;
+#ifdef DUEL
+	// the place's own fog always holds here, however far the game draws
+	if (true) {
+#else
 	if (fogEnd < far * 0.75) {
+#endif
 		amount = clamp((len - fogStart) / max(fogEnd - fogStart, 0.001), 0.0, 1.0);
 	}
 	amount = max(amount, blindness * clamp(len / 6.0, 0.0, 1.0));
@@ -53,6 +61,8 @@ vec3 withMist(vec3 colour, vec3 rel, vec3 sunDir, float lampNear) {
 #endif
 	vec3 air = farColour(dir, sunDir);
 #if !defined NETHER && !defined END
+	// below ground there is no sky in the air: what little mist there is is dark
+	air *= 0.06 + 0.94 * smoothstep(0.0, 0.5, open);
 	// mist scatters forwards: looking towards the sun it is bright, away from it it is only air
 	float towards = pow(max(dot(dir, sunDir), 0.0), 6.0);
 	air += sunLight(sunDir) * vec3(1.0, 0.88, 0.72) * towards * 0.16 * smoothstep(-0.05, 0.1, sunDir.y);

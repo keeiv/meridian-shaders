@@ -77,7 +77,7 @@ A meridian is the line the sun crosses at noon. The pack draws a coast that live
 | Part | What it does |
 | --- | --- |
 | Mist | Mist with height: thickest on the water, thinner above. Far hills turn to silhouettes before they join the sky; in rain the whole of it comes down. |
-| Lamps | Lamps, torches and hearths are the only warm colour in the picture: amber, with a halo in the mist that widens as the mist thickens. |
+| Lamps | Lamps, torches and hearths are the only warm colour in the picture: amber, with a halo in the mist that widens as the mist thickens. The wall beside a torch is bright and the far corner of the room is dark; a light held in the hand lights the ground at your feet. |
 | Sun and moon | The sun is a pale patch of light behind the mist and, when low, warms only its own side of it; the moon is a thin hook. |
 | Shadows | Soft-edged shadows from the sun and the moon. The air is never clear, so a shadow's edge is soft. |
 | Water | A calm swell, the sky reflected, and the streak a low sun draws across it; under the surface it is deep teal. |
@@ -126,6 +126,7 @@ It does carry a fit for that mod (the "Fit for Mistinn: Exile" setting):
 - The mod's lamp stands, facility lamps, crystals and golden bells give light as they should: what glows whole glows whole, and what has only a wick lights only the wick.
 - Salt and chalk stay white in the mist, rust and ochre stay red, instead of all washing to one grey.
 - The mod's pine needles, grasses and reeds let light through as leaves do.
+- The sea its head-on fights are fought on has a light of its own: a late dusk that does not move on, a band of ember left on one side of the horizon, warm light on one side of a body and cold on the other, so both who fight keep their shape; when a lamp dies there it really is darker.
 
 Those blocks are named in `shaders/block.properties`. Without the mod the names match nothing, and the picture is no different.
 
@@ -158,6 +159,7 @@ shaders/
     shadow.glsl    the world as the sun sees it, for shadows
     skyparts.glsl  leaves out the game's own sky, keeps what a mod draws into it
   world0/ world-1/ world1/   entries for the Overworld, the Nether and the End (generated)
+  world_duel/                entries for the sea of Mistinn: Exile's head-on fights (generated)
   lang/          the words of the settings screen
   block.properties      which blocks are which class
   dimension.properties  which dimension uses which entries

@@ -44,19 +44,27 @@ PROGRAMS = {
     "final": ("final", []),
 }
 
-DIMENSIONS = {"world0": "OVERWORLD", "world-1": "NETHER", "world1": "END"}
+# folder -> what its programs are told: the kind of place, then anything of its own
+DIMENSIONS = {
+    "world0": ["OVERWORLD"],
+    "world-1": ["NETHER"],
+    "world1": ["END"],
+    # the sea the head-on fights of Mistinn: Exile are fought on: overworld programs under a late dusk
+    "world_duel": ["OVERWORLD", "DUEL"],
+}
 
 
 def entries() -> dict[str, str]:
     """Every entry file the pack should hold, by its path under shaders/, with what it says."""
     found = {}
-    for folder, dimension in DIMENSIONS.items():
+    for folder, place in DIMENSIONS.items():
+        dimension = place[0]
         for entry, (program, defines) in PROGRAMS.items():
             if entry == "shadow" and dimension != "OVERWORLD":
                 # only the overworld has a sun to cast shadows
                 continue
             for half, suffix in (("VSH", "vsh"), ("FSH", "fsh")):
-                lines = ["#version 330 compatibility", "#define " + dimension, "#define " + half]
+                lines = ["#version 330 compatibility"] + ["#define " + define for define in place] + ["#define " + half]
                 lines += ["#define " + define for define in defines]
                 lines.append(f'#include "/program/{program}.glsl"')
                 found[f"{folder}/{entry}.{suffix}"] = "\n".join(lines) + "\n"
