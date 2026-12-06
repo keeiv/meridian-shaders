@@ -1,0 +1,91 @@
+/**
+ * The last step: glow laid over the picture, light pressed into what a screen can show, and the print-like finish.
+ */
+#include "/lib/settings.glsl"
+
+#ifdef VSH
+
+out vec2 uv;
+
+void main() {
+	uv = gl_MultiTexCoord0.xy;
+	gl_Position = ftransform();
+}
+
+#else
+
+in vec2 uv;
+
+uniform sampler2D colortex0;
+uniform sampler2D colortex5;
+uniform float viewWidth;
+uniform float viewHeight;
+uniform float frameTimeCounter;
+uniform vec3 sunPosition;
+uniform mat4 gbufferModelViewInverse;
+uniform ivec2 eyeBrightnessSmooth;
+
+/*
+const int colortex0Format = RGBA16F;
+const int colortex1Format = RGB10_A2;
+const int colortex2Format = RGBA8;
+const int colortex3Format = RGBA8;
+const int colortex4Format = RGBA16F;
+const int colortex5Format = RGBA16F;
+const vec4 colortex0ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
+const vec4 colortex3ClearColor = vec4(0.0, 0.0, 0.0, 1.0);
+*/
+
+// bright things roll off softly; nothing clips hard
+vec3 press(vec3 x) {
+	return (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
+}
+
+float bayer4(vec2 p) {
+	ivec2 i = ivec2(mod(p, 4.0));
+	int index = i.x + i.y * 4;
+	int[16] grid = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(grid[index]) + 0.5) / 16.0;
+}
+
+void main() {
+	vec3 colour = texture(colortex0, uv).rgb;
+	colour += texture(colortex5, uv).rgb * 0.50 * LAMP_GLOW;
+
+	// the eye closes down in open daylight and opens again at night and under a roof
+#if defined NETHER || defined END
+	float exposure = 0.95;
+#else
+	float height = normalize(mat3(gbufferModelViewInverse) * sunPosition).y;
+	float bright = smoothstep(-0.10, 0.28, height) * smoothstep(0.0, 0.75, float(eyeBrightnessSmooth.y) / 240.0);
+	float exposure = mix(0.95, 0.43, bright);
+#endif
+	colour *= exposure;
+	// pressed partly by brightness alone, so a bright surface keeps its own colour instead of bleaching
+	float lum = dot(colour, vec3(0.2126, 0.7152, 0.0722));
+	vec3 whole = colour * (press(vec3(lum)).r / max(lum, 0.0001));
+	colour = clamp(mix(press(colour), whole, 0.55), 0.0, 1.0);
+
+	// slate in the shadows, a little warmth kept in the lights, colour held back overall
+	float grey = dot(colour, vec3(0.30, 0.56, 0.14));
+	// colour is held back in the dark, where the eye sees little of it, and left whole in the light
+	vec3 graded = mix(vec3(grey), colour, mix(0.84, 1.04, smoothstep(0.05, 0.55, grey)));
+	graded = mix(graded, graded * vec3(0.90, 1.00, 1.03) + vec3(0.000, 0.006, 0.010), (1.0 - smoothstep(0.0, 0.5, grey)));
+	graded = mix(graded, graded * vec3(1.03, 1.00, 0.95), smoothstep(0.55, 1.0, grey));
+	colour = mix(colour, graded, GRADE);
+
+	colour = pow(max(colour, vec3(0.0)), vec3(1.0 / 2.2));
+	// a little more separation between light and shade than the curve alone gives
+	colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.22 * GRADE);
+
+	vec2 mid = uv - 0.5;
+	colour *= 1.0 - dot(mid, mid) * 0.34 * VIGNETTE;
+
+	// a fine ordered grain, as on a printed plate; it also hides banding in the mist
+	float grain = bayer4(gl_FragCoord.xy) - 0.5;
+	colour += grain * (1.6 / 255.0) * GRAIN;
+
+	gl_FragData[0] = vec4(colour, 1.0);
+}
+
+#endif

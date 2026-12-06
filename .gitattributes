@@ -1,0 +1,19 @@
+# Text is stored with LF line endings and checked out the way the computer likes; the checks read either.
+* text=auto
+
+# Shaders and the pack's settings are text whatever a tool thinks of their endings.
+*.glsl          text
+*.vsh           text
+*.fsh           text
+*.properties    text
+*.lang          text
+
+# Pictures are never touched as text.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+
+# Written by tools: diffs of them are read, never merged by hand.
+shaders/world*/**           linguist-generated=true
+scripts/locked-names.json   linguist-generated=true

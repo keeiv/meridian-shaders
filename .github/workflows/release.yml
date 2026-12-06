@@ -1,0 +1,66 @@
+name: Release
+
+# Pushing a tag vX.Y.Z packs that commit and publishes a GitHub Release with the pack's zip, but only once the commit
+# has passed everything a pull request must pass (ci.yml). The tag must match the VERSION file. If anything fails,
+# nothing is published, and a launcher that installs the latest release never sees a broken one.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+# Nothing here may write to the repository except the job that publishes.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the tag against the version
+        id: version
+        run: |
+          version="$(cat VERSION)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, but VERSION says $version. One of them is wrong, and the release will not guess which: change VERSION through a pull request, or push the tag v$version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/pack.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release-pack
+          path: dist/Meridian-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish
+    needs: [checks, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: release-pack
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "Meridian-$VERSION.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Meridian $VERSION" \
+            --generate-notes \
+            --verify-tag

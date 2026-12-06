@@ -1,0 +1,74 @@
+/**
+ * Mist: thickest at the sea, thinning upwards, so far things stand in layers.
+ * Needs sky.glsl, cameraPosition, isEyeInWater, eyeBrightnessSmooth, fogStart, fogEnd, far, blindness, darknessFactor.
+ */
+
+// how much of what lies at `rel` (from the eye, world axes) the air takes, 0 to 1
+float mistAmount(vec3 rel, vec3 sunDir) {
+	float len = length(rel);
+#if defined NETHER
+	return 1.0 - exp(-len * 0.0085 * FOG_AMOUNT);
+#elif defined END
+	return 1.0 - exp(-len * 0.0035 * FOG_AMOUNT);
+#else
+	vec3 t = hour(sunDir);
+	// the mist burns thin towards noon and comes back with the low sun and the night
+	float thick = (0.0052 - 0.0026 * t.x * (1.0 - t.y) + 0.0050 * t.z + 0.0046 * t.y + 0.0105 * rainStrength) * FOG_AMOUNT;
+	float eye = cameraPosition.y - SEA_LEVEL;
+	float rise = rel.y / FOG_HEIGHT;
+	// the mist thins by height, summed along the line of sight
+	float along = abs(rise) < 0.001 ? 1.0 : (1.0 - exp(-rise)) / rise;
+	float depth = thick * exp(-max(eye, -8.0) / FOG_HEIGHT) * len * along + 0.00042 * FOG_AMOUNT * len;
+	return 1.0 - exp(-depth);
+#endif
+}
+
+// what the game itself says: close fog the world or a mod asks for, darkness, blindness
+float gameFog(float len) {
+	float amount = 0.0;
+	if (fogEnd < far * 0.75) {
+		amount = clamp((len - fogStart) / max(fogEnd - fogStart, 0.001), 0.0, 1.0);
+	}
+	amount = max(amount, blindness * clamp(len / 6.0, 0.0, 1.0));
+	return amount;
+}
+
+// colour with the air between it and the eye
+vec3 withMist(vec3 colour, vec3 rel, vec3 sunDir, float lampNear) {
+	float len = length(rel);
+	vec3 dir = rel / max(len, 0.0001);
+	if (isEyeInWater == 1) {
+		float skyOpen = eyeBrightnessSmooth.y / 240.0;
+		vec3 deep = vec3(0.010, 0.060, 0.072) * (0.15 + 0.85 * skyOpen) * (0.25 + 0.75 * hour(sunDir).x) + vec3(0.002, 0.006, 0.008);
+		return mix(colour, deep, 1.0 - exp(-len * 0.085));
+	}
+	if (isEyeInWater >= 2) {
+		return mix(colour, pow(fogColor, vec3(2.2)), 1.0 - exp(-len * 0.9));
+	}
+	float amount = mistAmount(rel, sunDir);
+#if !defined NETHER && !defined END
+	// under a roof the mist of the open sky does not reach in as far
+	float open = eyeBrightnessSmooth.y / 240.0;
+	amount *= 0.25 + 0.75 * smoothstep(0.0, 0.6, open);
+#endif
+	vec3 air = farColour(dir, sunDir);
+#if !defined NETHER && !defined END
+	// mist scatters forwards: looking towards the sun it is bright, away from it it is only air
+	float towards = pow(max(dot(dir, sunDir), 0.0), 6.0);
+	air += sunLight(sunDir) * vec3(1.0, 0.88, 0.72) * towards * 0.16 * smoothstep(-0.05, 0.1, sunDir.y);
+#endif
+	// a lamp close by warms the mist around it
+	air += vec3(1.0, 0.56, 0.22) * lampNear * lampNear * 0.05 * LAMP_GLOW;
+	colour = mix(colour, air, min(amount, 0.985));
+	float game = gameFog(len);
+	if (game > 0.0) {
+		// the close fog a world or a mod asks for keeps its own colour but takes the hour's light, so it is
+		// never brighter than the air around it; it comes on gently, and what stands at its end is still a
+		// shape, lost only further in
+		vec3 own = min(mix(pow(fogColor, vec3(2.2)), air, 0.45), air * 1.15) * (1.0 - blindness);
+		float closing = game * game * (3.0 - 2.0 * game);
+		float beyond = clamp(len / max(fogEnd, 0.001) - 1.0, 0.0, 1.0);
+		colour = mix(colour, own, min(closing, 0.90 + 0.08 * beyond + 0.10 * blindness));
+	}
+	return colour * (1.0 - 0.6 * darknessFactor);
+}

@@ -1,0 +1,5 @@
+# Art from outside the team is reviewed by hand (see CONTRIBUTING.md): these paths ask the team
+# for a review whenever a pull request touches them.
+/assets/ @keeiv
+/docs/images/ @keeiv
+/.github/ @keeiv

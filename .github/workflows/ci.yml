@@ -1,0 +1,82 @@
+name: CI
+
+# Every push to main and every pull request runs four checks (see CONTRIBUTING.md); a release runs them all again
+# before it packs (release.yml calls this workflow):
+#   style   – text files, indentation, shader headers and comments (scripts/check_style.py)
+#   names   – entries, includes, options, language files and block classes agree, and what players' settings and
+#             other mods depend on stays put (scripts/check_names.py)
+#   compile – every entry compiled by glslang, with the on/off options on and off (scripts/compile.py)
+#   pack    – the zip a player downloads, built and looked into (scripts/pack.py)
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  style:
+    name: Code style
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_style.py
+
+  names:
+    name: Names
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_names.py
+
+  compile:
+    name: Compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: glslang
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q glslang-tools
+      - run: python scripts/compile.py
+
+  pack:
+    name: Pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Pack
+        run: python scripts/pack.py
+      - name: Look into the zip
+        run: |
+          version="$(cat VERSION)"
+          zip="dist/Meridian-$version.zip"
+          for needed in shaders/shaders.properties shaders/block.properties shaders/world0/final.fsh shaders/lang/en_us.lang LICENSE; do
+            if ! unzip -l "$zip" "$needed" > /dev/null; then
+              echo "::error::$zip has no $needed. A pack without it is a folder of good intentions; scripts/pack.py left it out."
+              exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: meridian-pack
+          path: dist/*.zip
+          if-no-files-found: error
