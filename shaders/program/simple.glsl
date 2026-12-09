@@ -30,6 +30,7 @@ in vec4 tint;
 in vec3 rel;
 
 #include "/lib/uniforms.glsl"
+#include "/lib/woodland.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/fog.glsl"
 #include "/lib/light.glsl"
@@ -80,8 +81,16 @@ void main() {
 		+ vec3(0.0105, 0.0135, 0.0150) + vec3(0.30, 0.34, 0.36) * nightVision;
 	vec3 shaded = albedo * light;
 #endif
+#ifdef NO_TEXTURE
+	// what the valley of Woodland draws into its sky with no texture, its rainbow and its winter curtains, is light
+	// itself, and the game draws it through no fog: it keeps its own colour and stands in front of the mist
+	float own = woodland();
+	shaded = mix(shaded, albedo * 1.6, own);
+#else
+	float own = 0.0;
+#endif
 #if !defined NO_MIST && !defined WEATHER && !defined RAW
-	shaded = withMist(shaded, rel, sunDir, lm.x);
+	shaded = mix(withMist(shaded, rel, sunDir, lm.x), shaded, own);
 #endif
 	gl_FragData[0] = vec4(shaded, colour.a);
 #ifndef ONLY_COLOUR

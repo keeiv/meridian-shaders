@@ -1,6 +1,6 @@
 /**
  * Mist: thickest at the sea, thinning upwards, so far things stand in layers.
- * Needs sky.glsl, cameraPosition, isEyeInWater, eyeBrightnessSmooth, fogStart, fogEnd, far, blindness, darknessFactor.
+ * Needs woodland.glsl, sky.glsl, cameraPosition, isEyeInWater, eyeBrightnessSmooth, fogStart, fogEnd, far, blindness, darknessFactor.
  */
 
 // how much of what lies at `rel` (from the eye, world axes) the air takes, 0 to 1
@@ -22,6 +22,8 @@ float mistAmount(vec3 rel, vec3 sunDir) {
 	// the mist thins by height, summed along the line of sight
 	float along = abs(rise) < 0.001 ? 1.0 : (1.0 - exp(-rise)) / rise;
 	float depth = thick * exp(-max(eye, -8.0) / FOG_HEIGHT) * len * along + 0.00042 * FOG_AMOUNT * len;
+	// the valley draws its own mist where its land ends: inside it the air is only a light haze
+	depth *= 1.0 - 0.45 * woodland();
 	return 1.0 - exp(-depth);
 #endif
 }
@@ -33,7 +35,8 @@ float gameFog(float len) {
 	// the place's own fog always holds here, however far the game draws
 	if (true) {
 #else
-	if (fogEnd < far * 0.75) {
+	// so does the valley's in Woodland, which closes the land in at its edge
+	if (fogEnd < far * 0.75 || woodland() > 0.5) {
 #endif
 		amount = clamp((len - fogStart) / max(fogEnd - fogStart, 0.001), 0.0, 1.0);
 	}
@@ -78,7 +81,9 @@ vec3 withMist(vec3 colour, vec3 rel, vec3 sunDir, float lampNear) {
 		vec3 own = min(mix(pow(fogColor, vec3(2.2)), air, 0.45), air * 1.15) * (1.0 - blindness);
 		float closing = game * game * (3.0 - 2.0 * game);
 		float beyond = clamp(len / max(fogEnd, 0.001) - 1.0, 0.0, 1.0);
-		colour = mix(colour, own, min(closing, 0.90 + 0.08 * beyond + 0.10 * blindness));
+		// the valley's mist is a wall: past its end nothing at all shows through
+		float most = min(0.90 + 0.08 * beyond + 0.10 * blindness + woodland() * (0.06 + 0.04 * smoothstep(0.0, 0.15, beyond)), 1.0);
+		colour = mix(colour, own, min(closing, most));
 	}
 	return colour * (1.0 - 0.6 * darknessFactor);
 }

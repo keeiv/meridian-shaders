@@ -11,7 +11,8 @@
     "SHADOWS",
     "SHADOW_SOFTNESS",
     "VIGNETTE",
-    "WATER_LINES"
+    "WATER_LINES",
+    "WOODLAND_FIT"
   ],
   "block_classes": [
     "10001 ID_GLOW",

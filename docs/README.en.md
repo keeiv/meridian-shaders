@@ -25,12 +25,13 @@ the whole picture is a cool slate and teal, and the one warm colour is kept for 
 [Install](#install) ·
 [Settings](#settings) ·
 [Mistinn: Exile](https://github.com/keeiv/mistinn-exile) ·
+[Mistinn: Woodland](https://github.com/keeiv/mistinn-woodland) ·
 [Contributing](CONTRIBUTING.en.md)
 
 </div>
 
 > [!NOTE]
-> **Meridian is not part of Mistinn: Exile.** It is a shader pack of its own and works without that mod; it only carries a fit for it (see [Mistinn: Exile](#mistinn-exile)).
+> **Meridian is not part of Mistinn: Exile, nor of Mistinn: Woodland.** It is a shader pack of its own and works without those mods; it only carries a fit for each (see [Mistinn: Exile](#mistinn-exile) and [Mistinn: Woodland](#mistinn-woodland)).
 
 ![The coast at dusk: mist lies on the water, the far land fades into it, and the lighthouse stands on the shore](images/shore-dusk.jpg)
 
@@ -42,6 +43,7 @@ the whole picture is a cool slate and teal, and the one warm colour is kept for 
 - [Install](#install)
 - [Settings](#settings)
 - [Mistinn: Exile](#mistinn-exile)
+- [Mistinn: Woodland](#mistinn-woodland)
 - [Packing from source](#packing-from-source)
 - [Layout](#layout)
 - [Contributing](#contributing)
@@ -116,6 +118,7 @@ Everything is in the game's shader pack settings, described in English, Traditio
 | Colour | How far the picture is drawn towards slate and teal; at 0 the colours are the game's own. | 1.0 |
 | Grain, dark corners | The two parts of the finish. | 1.0 |
 | Fit for Mistinn: Exile | See the next section. | on |
+| Fit for Mistinn: Woodland | See [Mistinn: Woodland](#mistinn-woodland). | on |
 
 ## Mistinn: Exile
 
@@ -129,6 +132,22 @@ It does carry a fit for that mod (the "Fit for Mistinn: Exile" setting):
 - The sea its head-on fights are fought on has a light of its own: a late dusk that does not move on, a band of ember left on one side of the horizon, warm light on one side of a body and cold on the other, so both who fight keep their shape; when a lamp dies there it really is darker.
 
 Those blocks are named in `shaders/block.properties`. Without the mod the names match nothing, and the picture is no different.
+
+## Mistinn: Woodland
+
+Mistinn: Woodland is a valley to settle into slowly, the other side of Exile's weight. Meridian carries a fit for it too (the "Fit for Mistinn: Woodland" setting), which gives the valley an air of its own:
+
+![Dusk in the Woodland valley: cottages and the great tree by the fire, a lavender and rose sky, the far pines fading into the mist](images/woodland-dusk.jpg)
+
+![Night in the Woodland valley: paper lamps, mushroom lamps, star lamps and a lamp post lit on the grass, chairs painted red and blue under them, and a paper lantern from beyond the mist hanging in the air](images/woodland-lamps.jpg)
+
+- Sunlight is softer, so shade never presses down; mornings lean lavender, and dusk is rose and lavender.
+- Nights are a deep blue, with moonlight and more stars: the way stays visible and nothing goes black, and a little blue is kept under the eaves.
+- The valley's lamps are honey, with a slightly wider halo: paper lamps, mushroom lamps, star lamps, stone lanterns, the tea stove and paper walls give light as they should.
+- The valley folds away the places not yet reached behind a mist the mod draws itself. Meridian keeps that mist whole: past its end nothing shows, and the edge of the map never shows through.
+- Outside the valley's own mist the air keeps only a light haze.
+
+Meridian knows the valley because the mod sets the clouds of its valley and isles at a height of 150.33 blocks, which no other world uses. Outside the valley every one of these changes is zero, and the picture is no different.
 
 ## Packing from source
 
@@ -148,7 +167,7 @@ python scripts/pack.py
 
 ```text
 shaders/
-  lib/           shared functions: settings, the sky and the hour, mist, light, shadows
+  lib/           shared functions: settings, the sky and the hour, mist, light, shadows, and knowing the valley of Mistinn: Woodland
   program/       the real work of each stage
     solid.glsl     ground, blocks, creatures, the hand: only writes down what a surface is
     deferred.glsl  lights everything solid at once, paints the sky, lays the mist

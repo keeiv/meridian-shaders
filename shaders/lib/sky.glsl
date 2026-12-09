@@ -1,6 +1,6 @@
 /**
  * The sky, the hour, and the colour of everything far away.
- * Needs: gbufferModelViewInverse, sunPosition, rainStrength, frameTimeCounter, fogColor.
+ * Needs: gbufferModelViewInverse, sunPosition, rainStrength, frameTimeCounter, fogColor, woodland.glsl.
  */
 
 float hash12(vec2 p) {
@@ -134,9 +134,14 @@ vec3 farColour(vec3 dir, vec3 sunDir) {
 	float side = pow(max(dot(flat_, sunFlat), 0.0), 2.0);
 	// by day the air is blue-grey with the sun behind the eye and pale where the eye looks towards it
 	vec3 day = mix(vec3(0.56, 0.80, 1.10), vec3(1.02, 1.08, 1.08), side * (1.0 - 0.5 * sunDir.y));
-	vec3 col = mix(vec3(0.028, 0.046, 0.062), day, t.x);
-	// the low sun warms the haze on its own side and leaves the other side slate
-	vec3 low = mix(vec3(0.20, 0.25, 0.28), vec3(0.74, 0.47, 0.25), side);
+	float wood = woodland();
+	// in the valley the day air is milkier and greener, and the night a deep blue that never goes black
+	day = mix(day, mix(vec3(0.66, 0.84, 1.00), vec3(1.04, 1.03, 0.96), side * (1.0 - 0.5 * sunDir.y)), wood);
+	vec3 col = mix(mix(vec3(0.028, 0.046, 0.062), vec3(0.034, 0.052, 0.110), wood), day, t.x);
+	// the low sun warms the haze on its own side and leaves the other side slate; in the valley, rose and lavender
+	vec3 shadeSide = mix(vec3(0.20, 0.25, 0.28), vec3(0.30, 0.27, 0.40), wood);
+	vec3 sunSide = mix(vec3(0.74, 0.47, 0.25), vec3(0.96, 0.58, 0.44), wood);
+	vec3 low = mix(shadeSide, sunSide, side);
 	col = mix(col, low, t.y * (0.45 + 0.4 * side) * (1.0 - 0.6 * t.z));
 	float grey = dot(col, vec3(0.3, 0.5, 0.2));
 	col = mix(col, vec3(0.80, 0.92, 0.96) * grey * 0.75, rainStrength * 0.8);
@@ -145,8 +150,10 @@ vec3 farColour(vec3 dir, vec3 sunDir) {
 
 vec3 zenithColour(vec3 sunDir) {
 	vec3 t = hour(sunDir);
-	vec3 col = mix(vec3(0.0075, 0.0140, 0.027), vec3(0.150, 0.350, 0.740), t.x);
-	col = mix(col, vec3(0.070, 0.095, 0.160), t.y * 0.55 * (1.0 - t.z));
+	float wood = woodland();
+	vec3 night = mix(vec3(0.0075, 0.0140, 0.027), vec3(0.010, 0.020, 0.058), wood);
+	vec3 col = mix(night, mix(vec3(0.150, 0.350, 0.740), vec3(0.200, 0.420, 0.800), wood), t.x);
+	col = mix(col, mix(vec3(0.070, 0.095, 0.160), vec3(0.140, 0.120, 0.230), wood), t.y * 0.55 * (1.0 - t.z));
 	float grey = dot(col, vec3(0.3, 0.5, 0.2));
 	return mix(col, vec3(0.78, 0.90, 0.95) * grey * 1.4 + 0.004, rainStrength * 0.85);
 }
@@ -169,7 +176,8 @@ vec3 skyColour(vec3 dir, vec3 sunDir) {
 		float band = valueNoise(plane * vec2(0.42, 0.80)) * 0.62
 			+ valueNoise(vec2(plane.x * 0.6 - plane.y, plane.x + plane.y * 0.6) * vec2(0.7, 1.6) + 13.0) * 0.38;
 		band = smoothstep(0.46 - 0.18 * rainStrength, 0.92, band) * smoothstep(0.015, 0.26, dir.y);
-		vec3 lit = mix(far_ * 1.25 + 0.01, vec3(0.92, 0.62, 0.40), t.y * 0.5 * (1.0 - t.z)) * (0.35 + 0.65 * max(t.x, t.y * 0.8));
+		vec3 dusk = mix(vec3(0.92, 0.62, 0.40), vec3(0.98, 0.62, 0.58), woodland());
+		vec3 lit = mix(far_ * 1.25 + 0.01, dusk, t.y * 0.5 * (1.0 - t.z)) * (0.35 + 0.65 * max(t.x, t.y * 0.8));
 		lit += vec3(0.012, 0.018, 0.024) * t.z;
 		col = mix(col, lit, band * 0.42);
 	}
@@ -199,8 +207,9 @@ vec3 skyColour(vec3 dir, vec3 sunDir) {
 		vec2 cell = floor(field);
 		// each star is a small round point somewhere in its own cell, not the cell itself
 		vec2 place = (vec2(hash12(cell + 1.7), hash12(cell + 9.1)) - 0.5) * 0.6;
-		float star = step(0.978, hash12(cell)) * smoothstep(0.13, 0.03, length(fract(field) - 0.5 - place));
-		star *= 0.35 + 0.65 * hash12(cell + 5.3);
+		// the valley's nights are clear and kind: more stars, and brighter
+		float star = step(0.978 - 0.010 * woodland(), hash12(cell)) * smoothstep(0.13, 0.03, length(fract(field) - 0.5 - place));
+		star *= (0.35 + 0.65 * hash12(cell + 5.3)) * (1.0 + 0.4 * woodland());
 		float twinkle = 0.55 + 0.45 * sin(frameTimeCounter * 1.7 + hash12(cell + 3.0) * 40.0);
 		col += vec3(0.75, 0.85, 1.0) * star * twinkle * 0.9 * t.z * clear * smoothstep(0.08, 0.5, dir.y);
 	}
@@ -212,9 +221,12 @@ vec3 sunLight(vec3 sunDir) {
 	vec3 t = hour(sunDir);
 	// at noon the sun is some five times the sky: enough for shade to be shade
 	// the low sun comes through a great deal of air: it is warm, and weak until it has climbed a little
-	vec3 day = mix(vec3(1.0, 0.60, 0.34) * 1.0, vec3(1.0, 0.91, 0.76) * 2.5, smoothstep(0.02, 0.42, sunDir.y));
+	float wood = woodland();
+	// in the valley the sun is softer against the sky, so shade stays gentle, and the moon gives more
+	vec3 noon = mix(vec3(1.0, 0.91, 0.76) * 2.5, vec3(1.0, 0.90, 0.74) * 1.95, wood);
+	vec3 day = mix(mix(vec3(1.0, 0.60, 0.34), vec3(1.0, 0.62, 0.44), wood), noon, smoothstep(0.02, 0.42, sunDir.y));
 	day *= smoothstep(-0.04, 0.16, sunDir.y);
-	vec3 moon = vec3(0.30, 0.45, 0.66) * 0.20 * smoothstep(-0.10, -0.24, sunDir.y);
+	vec3 moon = mix(vec3(0.30, 0.45, 0.66) * 0.20, vec3(0.42, 0.55, 0.86) * 0.30, wood) * smoothstep(-0.10, -0.24, sunDir.y);
 	// rain and thick air leave little of it
 	return (day + moon) * (1.0 - 0.88 * rainStrength);
 }
@@ -223,9 +235,12 @@ vec3 sunLight(vec3 sunDir) {
 vec3 skyLight(vec3 sunDir) {
 	vec3 t = hour(sunDir);
 	// the open sky lights the shade, and it is blue
-	vec3 col = mix(vec3(0.030, 0.050, 0.076), vec3(0.30, 0.46, 0.74), t.x);
+	float wood = woodland();
+	// the valley's open sky fills shade more, and its night is moonlit blue that still shows the way
+	vec3 night = mix(vec3(0.030, 0.050, 0.076), vec3(0.052, 0.074, 0.140), wood);
+	vec3 col = mix(night, mix(vec3(0.30, 0.46, 0.74), vec3(0.36, 0.50, 0.76), wood), t.x);
 	// after sunset the sky's light goes down with the sun: twilight is dimmer than day at every step
-	col = mix(col, vec3(0.20, 0.21, 0.30), t.y * 0.40 * (1.0 - t.z));
+	col = mix(col, mix(vec3(0.20, 0.21, 0.30), vec3(0.26, 0.22, 0.34), wood), t.y * 0.40 * (1.0 - t.z));
 	return col * (1.0 - 0.35 * rainStrength);
 }
 

@@ -23,3 +23,5 @@ option.GRAIN.comment=鋪在畫面上的一層細而均勻的顆粒。
 option.VIGNETTE=暗角
 option.MISTINN_FIT=霧宿：追放 適配
 option.MISTINN_FIT.comment=讓鹽在霧裡仍然白、鏽仍然紅，並點亮該模組的燈。沒有安裝模組時不會有任何改變。
+option.WOODLAND_FIT=霧宿：森語 適配
+option.WOODLAND_FIT.comment=讓該模組的山谷有自己的空氣：柔和的陽光、不會黑到看不見的深藍夜晚、蜂蜜色的燈，以及山谷邊緣完整的霧。沒有安裝模組時不會有任何改變。

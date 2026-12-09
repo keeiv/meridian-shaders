@@ -17,6 +17,7 @@ void main() {
 in vec2 uv;
 
 #include "/lib/uniforms.glsl"
+#include "/lib/woodland.glsl"
 #include "/lib/sky.glsl"
 #include "/lib/fog.glsl"
 #include "/lib/light.glsl"
