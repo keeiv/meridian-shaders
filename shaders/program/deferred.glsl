@@ -50,6 +50,10 @@ void main() {
 		vec3 sky = skyColour(dir, sunDir);
 		if (isEyeInWater == 1) {
 			sky = withMist(sky, dir * 256.0, sunDir, 0.0);
+		} else if (woodland() > 0.5 && fogEnd < WOODLAND_MIST) {
+			// the valley of Woodland closes its mist over the sky too, as the game draws it there: the sky is the
+			// mist, coloured by the hour, and only a breath of the sky behind it is left
+			sky = mix(sky, valleyMist(dir, sunDir), 0.96);
 		}
 		// whatever a mod drew into the sky stays on top of it
 		gl_FragData[0] = vec4(sky + (mark == MAT_DONE ? first.rgb : vec3(0.0)), 1.0);
