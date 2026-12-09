@@ -25,6 +25,8 @@ uniform vec3 sunPosition;
 uniform mat4 gbufferModelViewInverse;
 uniform ivec2 eyeBrightnessSmooth;
 
+#include "/lib/woodland.glsl"
+
 /*
 const int colortex0Format = RGBA16F;
 const int colortex1Format = RGB10_A2;
@@ -50,7 +52,9 @@ float bayer4(vec2 p) {
 
 void main() {
 	vec3 colour = texture(colortex0, uv).rgb;
-	colour += texture(colortex5, uv).rgb * 0.36 * LAMP_GLOW;
+	float wood = woodland();
+	// the valley's lamps glow a little wider
+	colour += texture(colortex5, uv).rgb * (0.36 + 0.12 * wood) * LAMP_GLOW;
 
 	// the eye closes down in open daylight and among many lamps; in the dark it stays as it is, never
 	// wider, or night and a room gone dark would not be dark
@@ -74,21 +78,26 @@ void main() {
 	// slate in the shadows, a little warmth kept in the lights, colour held back overall
 	float grey = dot(colour, vec3(0.30, 0.56, 0.14));
 	// colour is held back in the dark, where the eye sees little of it, and left whole in the light
-	vec3 graded = mix(vec3(grey), colour, mix(0.84, 1.04, smoothstep(0.05, 0.55, grey)));
-	graded = mix(graded, graded * vec3(0.90, 1.00, 1.03) + vec3(0.000, 0.006, 0.010), (1.0 - smoothstep(0.0, 0.5, grey)));
-	graded = mix(graded, graded * vec3(1.03, 1.00, 0.95), smoothstep(0.55, 1.0, grey));
+	float held = mix(mix(0.84, 0.94, wood), mix(1.04, 1.08, wood), smoothstep(0.05, 0.55, grey));
+	vec3 graded = mix(vec3(grey), colour, held);
+	// in the valley the shadows are lifted towards lavender rather than slate, and the lights are a touch warmer
+	vec3 slate = graded * vec3(0.90, 1.00, 1.03) + vec3(0.000, 0.006, 0.010);
+	vec3 lavender = graded * vec3(0.98, 0.97, 1.04) + vec3(0.008, 0.007, 0.016);
+	vec3 shade = mix(slate, lavender, wood);
+	graded = mix(graded, shade, (1.0 - smoothstep(0.0, 0.5, grey)));
+	graded = mix(graded, graded * mix(vec3(1.03, 1.00, 0.95), vec3(1.04, 1.01, 0.94), wood), smoothstep(0.55, 1.0, grey));
 	colour = mix(colour, graded, GRADE);
 
 	colour = pow(max(colour, vec3(0.0)), vec3(1.0 / 2.2));
 	// a little more separation between light and shade than the curve alone gives
-	colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), 0.22 * GRADE);
+	colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), mix(0.22, 0.12, wood) * GRADE);
 
 	vec2 mid = uv - 0.5;
 #ifdef DUEL
 	// the edges fall away a little more: the eye stays on the one in front
 	colour *= 1.0 - dot(mid, mid) * 0.62 * VIGNETTE;
 #else
-	colour *= 1.0 - dot(mid, mid) * 0.34 * VIGNETTE;
+	colour *= 1.0 - dot(mid, mid) * mix(0.34, 0.22, wood) * VIGNETTE;
 #endif
 
 	// a fine ordered grain, as on a printed plate; it also hides banding in the mist

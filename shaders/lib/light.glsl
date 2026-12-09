@@ -1,6 +1,6 @@
 /**
  * How a surface is lit: the sun or moon, the sky, lamps, and what glows by itself.
- * Needs sky.glsl, nightVision, heldBlockLightValue, heldBlockLightValue2; with SHADOWS in the overworld also
+ * Needs woodland.glsl, sky.glsl, nightVision, heldBlockLightValue, heldBlockLightValue2; with SHADOWS in the overworld also
  * shadow.glsl.
  */
 
@@ -10,6 +10,8 @@ vec3 lampColour(float level) {
 	float reach = pow(level, 2.2) * (0.42 + 0.58 * level);
 	// pale and warm beside the flame, deep amber where the light gives out
 	vec3 warm = mix(vec3(1.0, 0.46, 0.15), vec3(1.0, 0.70, 0.40), level * level);
+	// the valley's lamps are honey rather than flame
+	warm = mix(warm, mix(vec3(1.0, 0.54, 0.24), vec3(1.0, 0.78, 0.52), level * level), woodland());
 	warm = mix(vec3(dot(warm, vec3(0.33))), warm, LAMP_WARMTH);
 	return warm * reach * 2.0;
 }
@@ -52,6 +54,8 @@ vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float glow, float leaf, ve
 	lamp *= 0.82 + 0.18 * normal.y;
 	// never quite black: a cave keeps a breath of slate
 	vec3 least = vec3(0.0105, 0.0135, 0.0150) + vec3(0.30, 0.34, 0.36) * nightVision;
+	// nothing in the valley goes quite black, not even under a roof at night
+	least += vec3(0.010, 0.013, 0.024) * woodland();
 	// corners close in on the sky more than on the sun
 	vec3 total = (direct * (0.55 + 0.45 * ao) + (ambient + least) * ao * ao) + lamp * (0.45 + 0.55 * ao);
 	return albedo * total + albedo * glow * 2.6;

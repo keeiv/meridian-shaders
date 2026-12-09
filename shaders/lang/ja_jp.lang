@@ -23,3 +23,5 @@ option.GRAIN.comment=画面全体に敷く、細かく均一な粒子。
 option.VIGNETTE=周辺減光
 option.MISTINN_FIT=霧宿：追放 への対応
 option.MISTINN_FIT.comment=霧の中でも塩を白く、錆を赤く保ち、同 Mod の灯りをともします。Mod が無ければ何も変わりません。
+option.WOODLAND_FIT=霧宿：森語 への対応
+option.WOODLAND_FIT.comment=同 Mod の谷に、それらしい空気を与えます。やわらかな日差し、黒くならない深い青の夜、蜂蜜色の灯り、そして谷の縁の霧をそのまま保ちます。Mod が無ければ何も変わりません。

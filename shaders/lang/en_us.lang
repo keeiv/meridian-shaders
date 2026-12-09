@@ -23,3 +23,5 @@ option.GRAIN.comment=A fine even grain over the picture.
 option.VIGNETTE=Dark corners
 option.MISTINN_FIT=Fit for Mistinn: Exile
 option.MISTINN_FIT.comment=Keeps salt white and rust red through the mist, and lights that mod's lamps. Without the mod it changes nothing.
+option.WOODLAND_FIT=Fit for Mistinn: Woodland
+option.WOODLAND_FIT.comment=Gives the valley of that mod its own air: soft sun, deep blue nights that are never black, honey lamps, and its edge mist kept whole. Without the mod it changes nothing.

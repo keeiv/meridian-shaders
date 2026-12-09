@@ -14,6 +14,7 @@
 #define GRADE 1.0 // [0.0 0.5 1.0]
 #define VIGNETTE 1.0 // [0.0 0.5 1.0]
 #define MISTINN_FIT
+#define WOODLAND_FIT
 
 // an on/off choice is only offered when something asks for it by name on a line of its own
 #ifdef SHADOWS
@@ -21,6 +22,8 @@
 #ifdef WATER_LINES
 #endif
 #ifdef MISTINN_FIT
+#endif
+#ifdef WOODLAND_FIT
 #endif
 
 const int shadowMapResolution = 2048; // [1024 2048 3072 4096]
