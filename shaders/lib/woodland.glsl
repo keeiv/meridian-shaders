@@ -8,6 +8,10 @@ uniform float cloudHeight;
 // the height the Woodland mod sets, far from any height a world is likely to choose
 const float WOODLAND_CLOUDS = 150.33;
 
+// the valley's mist never reaches further than this (the mod closes it at 76 blocks inside, twice that near the ridge);
+// a fog that ends nearer is the valley's own, and the sky behind it is mist too
+const float WOODLAND_MIST = 160.0;
+
 float woodland() {
 #if defined WOODLAND_FIT && !defined NETHER && !defined END && !defined DUEL
 	return abs(cloudHeight - WOODLAND_CLOUDS) < 0.05 ? 1.0 : 0.0;

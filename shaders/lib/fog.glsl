@@ -44,6 +44,13 @@ float gameFog(float len) {
 	return amount;
 }
 
+// the colour of the valley's own mist in Woodland: the game's fog colour taking the hour's light, never brighter than the
+// air around it
+vec3 valleyMist(vec3 dir, vec3 sunDir) {
+	vec3 air = farColour(dir, sunDir);
+	return min(mix(pow(fogColor, vec3(2.2)), air, 0.45), air * 1.15);
+}
+
 // colour with the air between it and the eye
 vec3 withMist(vec3 colour, vec3 rel, vec3 sunDir, float lampNear) {
 	float len = length(rel);
@@ -79,7 +86,8 @@ vec3 withMist(vec3 colour, vec3 rel, vec3 sunDir, float lampNear) {
 		// never brighter than the air around it; it comes on gently, and what stands at its end is still a
 		// shape, lost only further in
 		vec3 own = min(mix(pow(fogColor, vec3(2.2)), air, 0.45), air * 1.15) * (1.0 - blindness);
-		float closing = game * game * (3.0 - 2.0 * game);
+		// in the valley of Woodland it thickens evenly, as the game's own fog does, so the edge reads as a wall of mist
+		float closing = mix(game * game * (3.0 - 2.0 * game), game, woodland());
 		float beyond = clamp(len / max(fogEnd, 0.001) - 1.0, 0.0, 1.0);
 		// the valley's mist is a wall: past its end nothing at all shows through
 		float most = min(0.90 + 0.08 * beyond + 0.10 * blindness + woodland() * (0.06 + 0.04 * smoothstep(0.0, 0.15, beyond)), 1.0);
