@@ -25,6 +25,9 @@ uniform vec3 sunPosition;
 uniform mat4 gbufferModelViewInverse;
 uniform ivec2 eyeBrightnessSmooth;
 
+// the picture shrunk down, for what lies around a point
+const bool colortex0MipmapEnabled = true;
+
 #include "/lib/woodland.glsl"
 
 /*
@@ -52,6 +55,16 @@ float bayer4(vec2 p) {
 
 void main() {
 	vec3 colour = texture(colortex0, uv).rgb;
+	// each thing set a little apart from what lies around it, as the eye does: grass shows its blades and soil its
+	// clods instead of one smooth colour, and nothing is outlined, since only the ratio to the surroundings moves
+	vec2 step_ = 8.0 / vec2(viewWidth, viewHeight);
+	vec3 weigh = vec3(0.2126, 0.7152, 0.0722);
+	float around = 0.25 * (dot(textureLod(colortex0, uv + vec2(step_.x, step_.y), 4.0).rgb, weigh)
+		+ dot(textureLod(colortex0, uv + vec2(-step_.x, step_.y), 4.0).rgb, weigh)
+		+ dot(textureLod(colortex0, uv + vec2(step_.x, -step_.y), 4.0).rgb, weigh)
+		+ dot(textureLod(colortex0, uv + vec2(-step_.x, -step_.y), 4.0).rgb, weigh));
+	float here = dot(colour, weigh);
+	colour *= pow(clamp((here + 0.002) / (around + 0.002), 0.6, 1.7), CLARITY);
 	float wood = woodland();
 	// the valley's lamps glow a little wider
 	colour += texture(colortex5, uv).rgb * (0.36 + 0.12 * wood) * LAMP_GLOW;
