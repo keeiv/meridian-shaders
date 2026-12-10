@@ -13,7 +13,7 @@
 #define CLARITY 0.30 // [0.00 0.15 0.30 0.45 0.60]
 #define WET 1.0 // [0.0 0.5 1.0]
 #define WAVING
-#define LIGHT_SHAFTS 1.0 // [0.0 0.5 1.0 1.5 2.0]
+#define CAUSTICS 1.0 // [0.0 0.5 1.0 1.5]
 #define LAMP_WARMTH 1.0 // [0.6 0.8 1.0 1.2]
 #define LAMP_GLOW 1.0 // [0.0 0.5 1.0 1.5 2.0]
 #define WATER_LINES

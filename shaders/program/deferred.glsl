@@ -59,27 +59,18 @@ float corners(float depth) {
 	return weight > 0.0 ? sum / weight : 1.0;
 }
 
-// what the sun's light in the air between here and the eye is worth once the shade is counted: the air in a crown's or
-// a wall's shadow gives back the light the mist would have taken, so beams stand out between darker air, while air
-// that is all in the sun stays nearly as the mist left it; strongest looking towards the sun
-vec3 beams(vec3 rel, vec3 dir, vec3 sunDir) {
-#if defined OVERWORLD && defined SHADOWS
-	vec3 lightDir = sunDir.y > -0.04 ? sunDir : -sunDir;
-	float open = 0.5 + 0.5 * smoothstep(0.1, 0.7, eyeBrightnessSmooth.y / 240.0);
-	if (LIGHT_SHAFTS <= 0.0 || isEyeInWater != 0) {
-		return vec3(0.0);
+// the net of light a rippled surface throws on what lies under it: two drifting layers of rings, brightest where they
+// cross; `at` is in the world, taken along the sun so the net lies the way the light falls
+float caustics(vec3 at, vec3 lightDir) {
+	vec2 p = at.xz - lightDir.xz / max(lightDir.y, 0.2) * at.y;
+	float t = frameTimeCounter * 0.6;
+	float net = 0.0;
+	for (int i = 0; i < 2; i++) {
+		vec2 q = p * (0.55 + 0.35 * float(i)) + vec2(t, -t * 0.7) * (1.0 - 0.4 * float(i));
+		q += vec2(sin(q.y * 1.3 + t), cos(q.x * 1.1 - t)) * 0.6;
+		net += pow(1.0 - abs(sin(q.x) * sin(q.y)), 6.0);
 	}
-	float reach = min(length(rel), shadowDistance * 0.7);
-	// clear air still scatters a little, so a beam shows even on a dry morning; the mist adds to it
-	float mist = mistAmount(dir * reach, sunDir) + (1.0 - exp(-reach * 0.0035));
-	float towards = max(dot(dir, lightDir), 0.0);
-	float phase = 0.04 + 0.30 * pow(towards, 4.0) + 0.40 * pow(towards, 24.0);
-	// what the game's own fog, blindness or darkness hides, it hides here too
-	float hidden = (1.0 - gameFog(length(rel))) * (1.0 - blindness) * (1.0 - 0.6 * darknessFactor);
-	return sunLight(sunDir) * vec3(1.0, 0.90, 0.76) * (litAir(rel, gl_FragCoord.xy) - 0.85) * mist * phase * open * hidden * LIGHT_SHAFTS;
-#else
-	return vec3(0.0);
-#endif
+	return net * 0.5;
 }
 
 /* RENDERTARGETS: 0 */
@@ -106,9 +97,6 @@ void main() {
 			sky = mix(sky, valleyMist(dir, sunDir), 0.96);
 		}
 
-		if (isEyeInWater == 0 && !(woodland() > 0.5 && fogEnd < WOODLAND_MIST)) {
-			sky = max(sky + beams(dir * 256.0, dir, sunDir), vec3(0.0));
-		}
 		// whatever a mod drew into the sky stays on top of it
 		gl_FragData[0] = vec4(sky + (mark == MAT_DONE ? first.rgb : vec3(0.0)), 1.0);
 		return;
@@ -170,10 +158,22 @@ void main() {
 	// metal has hardly any colour of its own beyond what it reflects
 	vec3 colour = lit(albedo * (1.0 - 0.7 * surface.y), normal, lm, ao, corner, shine, leaf, sunDir, shade);
 	colour += sheenOf(albedo, normal, dir, sunDir, lm, shade, corner, surface.x, surface.y) * ao;
+#if defined OVERWORLD
+	if (isEyeInWater == 1 && !hand && CAUSTICS > 0.0) {
+		// under water the sun comes down in a moving net: the ripples gather its light into bright lines and leave the
+		// meshes between a little darker, so the light on the floor is moved about rather than added
+		vec3 world = rel + gbufferModelViewInverse[3].xyz + cameraPosition;
+		float net = caustics(world, lightDir) * 2.2 - 0.5;
+		// water takes a step of the sky's light for every block of it, so the sea floor reads as nearly roofed: the
+		// sun's own view says where its light gets down, and only a place quite cut off from the sky is left out
+		vec3 sun = albedo * sunLight(sunDir) * max(dot(normal, lightDir), 0.0) * shade * smoothstep(0.0, 0.15, lm.y);
+		colour = max(colour + sun * net * 0.75 * CAUSTICS, vec3(0.0));
+	}
+#endif
 	// a leaf with the sun behind it glows through, green and warm
 	colour += albedo * sunLight(sunDir) * leaf * pow(max(dot(dir, lightDir), 0.0), 5.0) * 0.55 * shade * smoothstep(0.3, 0.8, lm.y);
 	if (!hand) {
-		colour = max(withMist(colour, rel, sunDir, lm.x) + beams(rel, dir, sunDir), vec3(0.0));
+		colour = withMist(colour, rel, sunDir, lm.x);
 	}
 	gl_FragData[0] = vec4(colour, 1.0);
 }
