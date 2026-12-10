@@ -59,6 +59,25 @@ float corners(float depth) {
 	return weight > 0.0 ? sum / weight : 1.0;
 }
 
+// light the mist takes from the sun where it is not shaded: strongest looking towards the sun, and only out under the
+// sky
+vec3 beams(vec3 rel, vec3 dir, vec3 sunDir) {
+#if defined OVERWORLD && defined SHADOWS
+	vec3 lightDir = sunDir.y > -0.04 ? sunDir : -sunDir;
+	float open = smoothstep(0.1, 0.7, eyeBrightnessSmooth.y / 240.0);
+	if (LIGHT_SHAFTS <= 0.0 || open <= 0.0 || isEyeInWater != 0) {
+		return vec3(0.0);
+	}
+	float reach = min(length(rel), shadowDistance * 0.7);
+	float mist = mistAmount(dir * reach, sunDir);
+	float towards = max(dot(dir, lightDir), 0.0);
+	float phase = 0.04 + 0.30 * pow(towards, 4.0) + 0.40 * pow(towards, 24.0);
+	return sunLight(sunDir) * vec3(1.0, 0.90, 0.76) * litAir(rel, gl_FragCoord.xy) * mist * phase * open * LIGHT_SHAFTS;
+#else
+	return vec3(0.0);
+#endif
+}
+
 /* RENDERTARGETS: 0 */
 
 void main() {
@@ -82,6 +101,7 @@ void main() {
 			// mist, coloured by the hour, and only a breath of the sky behind it is left
 			sky = mix(sky, valleyMist(dir, sunDir), 0.96);
 		}
+		sky += beams(dir * 256.0, dir, sunDir);
 		// whatever a mod drew into the sky stays on top of it
 		gl_FragData[0] = vec4(sky + (mark == MAT_DONE ? first.rgb : vec3(0.0)), 1.0);
 		return;
@@ -146,7 +166,7 @@ void main() {
 	// a leaf with the sun behind it glows through, green and warm
 	colour += albedo * sunLight(sunDir) * leaf * pow(max(dot(dir, lightDir), 0.0), 5.0) * 0.55 * shade * smoothstep(0.3, 0.8, lm.y);
 	if (!hand) {
-		colour = withMist(colour, rel, sunDir, lm.x);
+		colour = withMist(colour, rel, sunDir, lm.x) + beams(rel, dir, sunDir);
 	}
 	gl_FragData[0] = vec4(colour, 1.0);
 }

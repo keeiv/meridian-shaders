@@ -37,5 +37,7 @@ option.WET=Wet ground
 option.WET.comment=After rain the open ground stays wet for a while: darker, with the sky lying in its hollows. Only where rain falls; at 0 the ground dries at once.
 option.WAVING=Wind in plants
 option.WAVING.comment=Grass and flowers lean from their foot and leaves stir where they hang, more in rain; only out in the open. Their shadows move with them.
+option.LIGHT_SHAFTS=Light through mist
+option.LIGHT_SHAFTS.comment=Where the sun finds a gap in leaves or between walls, beams stand in the mist. Strongest looking towards the sun; only under the open sky.
 option.PBR_PACK=Material pack
 option.PBR_PACK.comment=Turn on with a resource pack that says what its blocks are made of (labPBR). Its smooth and metal surfaces are then taken at its word.
