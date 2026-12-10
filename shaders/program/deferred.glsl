@@ -33,6 +33,10 @@ uniform sampler2D colortex2;
 uniform sampler2D colortex3;
 uniform sampler2D colortex6;
 uniform sampler2D depthtex0;
+#ifdef OVERWORLD
+uniform float wetness;
+uniform int biome_precipitation;
+#endif
 
 // the shut-in-ness of the last pass, smoothed over the four by four square its pattern repeats in, but never across
 // an edge: a near thing does not darken the far wall behind it
@@ -124,6 +128,18 @@ void main() {
 	lm.x = max(lm.x, heldLevel(rel));
 	float corner = hand ? 1.0 : corners(depth);
 	vec2 surface = surfaceOf(extra.b);
+#ifdef OVERWORLD
+	// after rain the open ground is wet for a while: darker, and in its hollows the sky lies on it; not where rain
+	// never falls, and not under a roof or on a wall
+	float wet = wetness * WET * float(biome_precipitation == 1) * smoothstep(0.80, 0.95, lm.y) * smoothstep(0.55, 0.9, normal.y)
+		* (1.0 - surface.y);
+	if (wet > 0.0 && !hand) {
+		vec2 ground = rel.xz + cameraPosition.xz;
+		float pools = 0.5 + 0.5 * sin(ground.x * 0.31 + sin(ground.y * 0.23) * 2.0) * sin(ground.y * 0.27 + sin(ground.x * 0.19) * 2.0);
+		albedo *= 1.0 - 0.32 * wet;
+		surface.x = max(surface.x, wet * mix(0.30, 0.80, smoothstep(0.45, 0.75, pools)));
+	}
+#endif
 	// metal has hardly any colour of its own beyond what it reflects
 	vec3 colour = lit(albedo * (1.0 - 0.7 * surface.y), normal, lm, ao, corner, shine, leaf, sunDir, shade);
 	colour += sheenOf(albedo, normal, dir, sunDir, lm, shade, corner, surface.x, surface.y) * ao;
