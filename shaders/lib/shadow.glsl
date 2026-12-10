@@ -69,13 +69,15 @@ float litAir(vec3 rel, vec2 pixel) {
 	vec3 eye = gbufferModelViewInverse[3].xyz;
 	float start = gradientNoise(pixel + 17.0);
 	float lit = 0.0;
+	float weight = 0.0;
 	for (int i = 0; i < 10; i++) {
-		// the steps crowd near the eye, where a beam is seen widest
+		// the steps crowd near the eye, where a beam is seen widest, and each counts for the stretch of air it stands for
 		float t = (float(i) + start) / 10.0;
 		vec3 at = dir * reach * t * t + eye;
 		vec4 inShadow = shadowProjection * (shadowModelView * vec4(at, 1.0));
 		vec3 s = shadowBend(inShadow.xyz / inShadow.w) * 0.5 + 0.5;
-		lit += step(s.z - 0.0002, texture(shadowtex0, s.xy).r);
+		lit += step(s.z - 0.0002, texture(shadowtex0, s.xy).r) * t;
+		weight += t;
 	}
-	return lit / 10.0;
+	return lit / max(weight, 0.0001);
 }
