@@ -114,6 +114,9 @@ def comment_rules(path: Path, lines: list[str], problems: list[str]) -> None:
     for number, line in enumerate(lines, 1):
         stripped = line.strip()
         words = None
+        # an option that starts off is written //#define, which is how Iris reads it: code, not a comment
+        if marker == "//" and stripped.startswith("//#define "):
+            continue
         if stripped.startswith(marker) and not stripped.startswith("#!") and not (marker == "#" and re.match(r"#(define|include|if|ifdef|ifndef|else|elif|endif|version)\b", stripped)):
             body = stripped[len(marker):]
             words = body

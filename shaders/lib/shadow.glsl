@@ -30,6 +30,24 @@ float sunShadow(vec3 rel, vec3 normal, vec3 lightDir, vec2 pixel) {
 	float turn = gradientNoise(pixel) * 6.2831853;
 	mat2 spin = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
 	float spread = SHADOW_SOFTNESS * 1.6 / float(shadowMapResolution);
+	// how far above the surface the thing casting the shadow is: a shadow is sharp where it touches and softens with
+	// the gap, so a post's foot is crisp and the shade of a crown of leaves is soft
+	float casters = 0.0;
+	float found = 0.0;
+	for (int i = 0; i < 6; i++) {
+		float angle = float(i) * 1.0472 + 0.5;
+		vec2 tap = spin * vec2(cos(angle), sin(angle)) * spread * 4.0;
+		float d = texture(shadowtex0, at.xy + tap).r;
+		if (d < at.z - 0.00016) {
+			casters += d;
+			found += 1.0;
+		}
+	}
+	if (found < 0.5) {
+		return 1.0;
+	}
+	float gap = at.z - casters / found;
+	spread *= clamp(gap * 300.0, 0.7, 4.5);
 	float open = 0.0;
 	for (int i = 0; i < 8; i++) {
 		float ring = sqrt((float(i) + 0.5) / 8.0);

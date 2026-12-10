@@ -115,7 +115,7 @@ void main() {
 		}
 	} else {
 		vec3 albedo = pow(colour.rgb, vec3(2.2));
-		shaded = lit(albedo, n, vec2(max(lm.x, heldLevel(rel)), lm.y), 1.0, 0.0, 0.0, sunDir, shade);
+		shaded = lit(albedo, n, vec2(max(lm.x, heldLevel(rel)), lm.y), 1.0, 1.0, 0.0, 0.0, sunDir, shade);
 		// glass keeps a thin sheen of sky
 		float glance = pow(1.0 - max(dot(-dir, n), 0.0), 5.0);
 		shaded += skyColour(reflect(dir, n), sunDir) * glance * 0.35 * lm.y;

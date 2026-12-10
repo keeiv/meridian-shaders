@@ -7,6 +7,8 @@
 #define SEA_LEVEL 63.0 // [48.0 56.0 63.0 70.0 80.0]
 #define SHADOWS
 #define SHADOW_SOFTNESS 1.0 // [0.5 1.0 1.5 2.0]
+#define CORNER_SHADE 1.0 // [0.0 0.5 1.0 1.5]
+#define RELIEF 1.0 // [0.0 0.5 1.0 1.5 2.0]
 #define LAMP_WARMTH 1.0 // [0.6 0.8 1.0 1.2]
 #define LAMP_GLOW 1.0 // [0.0 0.5 1.0 1.5 2.0]
 #define WATER_LINES
@@ -15,6 +17,7 @@
 #define VIGNETTE 1.0 // [0.0 0.5 1.0]
 #define MISTINN_FIT
 #define WOODLAND_FIT
+//#define PBR_PACK
 
 // an on/off choice is only offered when something asks for it by name on a line of its own
 #ifdef SHADOWS
@@ -24,6 +27,8 @@
 #ifdef MISTINN_FIT
 #endif
 #ifdef WOODLAND_FIT
+#endif
+#ifdef PBR_PACK
 #endif
 
 const int shadowMapResolution = 2048; // [1024 2048 3072 4096]
@@ -49,3 +54,5 @@ const float PI = 3.14159265;
 #define ID_LEAF 10020
 #define ID_SALT 10030
 #define ID_RUST 10031
+#define ID_METAL 10040
+#define ID_POLISHED 10041
