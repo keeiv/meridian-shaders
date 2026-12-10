@@ -29,5 +29,7 @@ option.CORNER_SHADE=隅の陰
 option.CORNER_SHADE.comment=部屋の隅、壁の足もと、生き物の足もとの地面が、まわりのものにどれだけ空の光をさえぎられるか。0 にすると、ゲーム自身のブロック単位の陰だけが残ります。
 option.RELIEF=表面の凹凸
 option.RELIEF.comment=ブロックの絵の目が光の中でどれだけ浮き出るか。目地は沈み、石は張り出し、木には年輪が見えます。0 にするとどの面も平らです。
+option.LAMP_SIDE=灯りの向き
+option.LAMP_SIDE.comment=灯りがどれだけ片側から差すか。松明に向いた目ほど光を受け、照らされた壁に石の一つひとつが見えます。0 にすると灯りはどこにも同じように当たります。
 option.PBR_PACK=素材パック
 option.PBR_PACK.comment=ブロックの素材を伝えるリソースパック（labPBR）と一緒に使うときにオンにします。なめらかな面や金属の面は、そのパックの言うとおりに描きます。

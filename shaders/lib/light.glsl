@@ -51,7 +51,7 @@ vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float corner, float glow, 
 	// the sky lights from above more than from below
 	vec3 ambient = sky * skyOpen * (0.58 + 0.42 * normal.y);
 	// sunlit ground throws a little warm light back up at walls and undersides
-	ambient += sunLight(sunDir) * vec3(0.92, 0.80, 0.62) * 0.085 * skyOpen * (0.62 - 0.38 * normal.y);
+	ambient += sunLight(sunDir) * vec3(0.92, 0.80, 0.62) * 0.115 * skyOpen * (0.62 - 0.38 * normal.y);
 	vec3 lamp = lampColour(lm.x);
 #ifdef DUEL
 	// the ember on the water lights one side of everything warm and the dusk fills the other cold, so a body

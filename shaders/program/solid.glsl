@@ -17,6 +17,7 @@ out float matter;
 out vec3 tangent;
 out float handed;
 out vec4 tile;
+out vec3 place;
 #endif
 
 uniform mat4 gbufferModelViewInverse;
@@ -57,6 +58,7 @@ void main() {
 	// the block's own picture in the atlas: its middle and how far it reaches, the same at every corner of a face
 	vec2 mid = (gl_TextureMatrix[0] * vec4(mc_midTexCoord, 0.0, 1.0)).xy;
 	tile = vec4(mid, abs(uv - mid));
+	place = mat3(gbufferModelViewInverse) * (gl_ModelViewMatrix * gl_Vertex).xyz;
 #endif
 #ifdef HAND
 	mark = MAT_HAND;
@@ -77,6 +79,7 @@ in float matter;
 in vec3 tangent;
 in float handed;
 in vec4 tile;
+in vec3 place;
 #endif
 
 uniform sampler2D gtexture;
@@ -154,15 +157,25 @@ void main() {
 	// every alpha is 1: some of these are drawn with blending on, and a mark must not be blended away
 	gl_FragData[0] = vec4(albedo, 1.0);
 	vec3 n = normalize(normal);
+	vec2 light = lm;
 #ifdef TERRAIN
+	// which way a lamp's light grows across the face, from how the game's light level changes over it: the grain
+	// turned towards the lamp catches more of it, so a torch-lit wall shows its stones and not only its colours
+	vec3 grows = dFdx(place) * dFdx(lm.x) + dFdy(place) * dFdy(lm.x);
 	// lamps and leaves keep their faces flat: a lamp's grain is its light, and a leaf is too thin to have any
 	if (glow < 0.5 && mark != MAT_LEAF) {
+		vec3 flat_ = n;
 		n = relief(n);
+		if (dot(grows, grows) > 1e-12) {
+			vec3 towards = normalize(normalize(grows) + flat_ * 0.5);
+			float side = clamp(dot(n, towards) / max(dot(flat_, towards), 0.1), 0.55, 1.45);
+			light.x *= mix(1.0, side, 0.8 * LAMP_SIDE * smoothstep(0.05, 0.3, lm.x));
+		}
 	}
 #endif
 	gl_FragData[1] = vec4(n * 0.5 + 0.5, 1.0);
 	// the third number holds either how much it shines (upper half) or what kind of matter it is (lower half)
-	gl_FragData[2] = vec4(lm, shine > 0.0 ? 0.5 + shine * 0.5 : kind * 0.4, 1.0);
+	gl_FragData[2] = vec4(light, shine > 0.0 ? 0.5 + shine * 0.5 : kind * 0.4, 1.0);
 	// how smooth it is and whether it is metal, packed as surface.glsl reads it
 	float surface = matter > 1.5 ? 0.5 + 0.5 * (0.45 + 0.25 * bright) : matter > 0.5 ? 0.5 * 0.55 : 0.0;
 #ifdef PBR_PACK

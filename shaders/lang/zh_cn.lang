@@ -29,5 +29,7 @@ option.CORNER_SHADE=角落阴影
 option.CORNER_SHADE.comment=房间的角落、墙脚、生物脚下的地面，被身边的东西挡掉多少天光。调到 0 只剩游戏自己以整块方块算的明暗。
 option.RELIEF=表面纹理
 option.RELIEF.comment=方块图案的纹理在光下浮起多少：灰缝凹下、石块突出、木头看得到年轮。调到 0 每一面都是平的。
+option.LAMP_SIDE=灯光方向
+option.LAMP_SIDE.comment=灯光从哪一侧照来的程度：朝向火把的纹理接到更多光，被照亮的墙看得出一块块石头。调到 0 灯光平均落在每一处。
 option.PBR_PACK=材质包
 option.PBR_PACK.comment=搭配会说明方块材质的资源包（labPBR）时再打开。它说光滑或是金属的表面，就照它说的画。

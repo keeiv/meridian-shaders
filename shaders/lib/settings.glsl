@@ -9,6 +9,7 @@
 #define SHADOW_SOFTNESS 1.0 // [0.5 1.0 1.5 2.0]
 #define CORNER_SHADE 1.0 // [0.0 0.5 1.0 1.5]
 #define RELIEF 1.0 // [0.0 0.5 1.0 1.5 2.0]
+#define LAMP_SIDE 1.0 // [0.0 0.5 1.0 1.5]
 #define LAMP_WARMTH 1.0 // [0.6 0.8 1.0 1.2]
 #define LAMP_GLOW 1.0 // [0.0 0.5 1.0 1.5 2.0]
 #define WATER_LINES

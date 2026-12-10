@@ -238,7 +238,7 @@ vec3 skyLight(vec3 sunDir) {
 	float wood = woodland();
 	// the valley's open sky fills shade more, and its night is moonlit blue that still shows the way
 	vec3 night = mix(vec3(0.030, 0.050, 0.076), vec3(0.052, 0.074, 0.140), wood);
-	vec3 col = mix(night, mix(vec3(0.30, 0.46, 0.74), vec3(0.36, 0.50, 0.76), wood), t.x);
+	vec3 col = mix(night, mix(vec3(0.33, 0.47, 0.70), vec3(0.36, 0.50, 0.76), wood), t.x);
 	// after sunset the sky's light goes down with the sun: twilight is dimmer than day at every step
 	col = mix(col, mix(vec3(0.20, 0.21, 0.30), vec3(0.26, 0.22, 0.34), wood), t.y * 0.40 * (1.0 - t.z));
 	return col * (1.0 - 0.35 * rainStrength);
