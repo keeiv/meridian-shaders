@@ -182,8 +182,9 @@ void main() {
 		n = relief(n, matter > 1.5 ? 0.25 : 1.0);
 		if (dot(grows, grows) > 1e-12) {
 			vec3 towards = normalize(normalize(grows) + flat_ * 0.5);
-			float side = clamp(dot(n, towards) / max(dot(flat_, towards), 0.1), 0.55, 1.45);
-			light.x *= mix(1.0, side, 0.8 * LAMP_SIDE * smoothstep(0.05, 0.3, lm.x));
+			// held to a modest swing: with the grain, the lamp and the clarity all at work, more reads as gravel, not stone
+			float side = clamp(dot(n, towards) / max(dot(flat_, towards), 0.25), 0.72, 1.28);
+			light.x *= mix(1.0, side, 0.6 * LAMP_SIDE * smoothstep(0.05, 0.3, lm.x));
 		}
 	}
 #endif
