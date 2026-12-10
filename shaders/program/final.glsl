@@ -18,6 +18,7 @@ in vec2 uv;
 
 uniform sampler2D colortex0;
 uniform sampler2D colortex5;
+uniform sampler2D colortex7;
 uniform float viewWidth;
 uniform float viewHeight;
 uniform float frameTimeCounter;
@@ -84,7 +85,7 @@ void main() {
 	exposure *= 1.0 - 0.20 * smoothstep(0.55, 1.0, float(eyeBrightnessSmooth.x) / 240.0);
 	// a whole view of white sand, salt or snow closes the eye a little more, so the pale ground keeps its grain instead
 	// of reading as paper; an ordinary view is never touched, and a dark one never opened
-	float whole_ = dot(textureLod(colortex0, vec2(0.5), 12.0).rgb, vec3(0.2126, 0.7152, 0.0722)) * exposure;
+	float whole_ = texture(colortex7, vec2(0.5)).r * exposure;
 	exposure *= clamp(pow(0.22 / max(whole_, 0.0001), 0.5), 0.75, 1.0);
 #endif
 	colour *= exposure;
