@@ -98,7 +98,7 @@ float height(vec2 at) {
 }
 
 // the face's normal tilted by the grain of its picture: mortar sinks, stones stand out, wood shows its rings
-vec3 relief(vec3 n) {
+vec3 relief(vec3 n, float amount) {
 	vec2 texel = 1.0 / vec2(atlasSize);
 	// how many texels a pixel covers: past one the grain is finer than the screen and would only shimmer
 	vec2 span = fwidth(uv) * vec2(atlasSize);
@@ -111,7 +111,7 @@ vec3 relief(vec3 n) {
 	float dy = height(uv + vec2(0.0, texel.y)) - height(uv - vec2(0.0, texel.y));
 	vec3 t = normalize(tangent - n * dot(tangent, n));
 	vec3 b = cross(n, t) * handed;
-	float strength = 0.55 * RELIEF * fade;
+	float strength = 0.55 * RELIEF * fade * amount;
 	return normalize(n - (t * dx + b * dy) * strength);
 }
 #endif
@@ -165,7 +165,8 @@ void main() {
 	// lamps and leaves keep their faces flat: a lamp's grain is its light, and a leaf is too thin to have any
 	if (glow < 0.5 && mark != MAT_LEAF) {
 		vec3 flat_ = n;
-		n = relief(n);
+		// worked metal is smooth, its picture's lines are colour more than depth, and a mirror shows every bump
+		n = relief(n, matter > 1.5 ? 0.25 : 1.0);
 		if (dot(grows, grows) > 1e-12) {
 			vec3 towards = normalize(normalize(grows) + flat_ * 0.5);
 			float side = clamp(dot(n, towards) / max(dot(flat_, towards), 0.1), 0.55, 1.45);
@@ -177,7 +178,7 @@ void main() {
 	// the third number holds either how much it shines (upper half) or what kind of matter it is (lower half)
 	gl_FragData[2] = vec4(light, shine > 0.0 ? 0.5 + shine * 0.5 : kind * 0.4, 1.0);
 	// how smooth it is and whether it is metal, packed as surface.glsl reads it
-	float surface = matter > 1.5 ? 0.5 + 0.5 * (0.45 + 0.25 * bright) : matter > 0.5 ? 0.5 * 0.55 : 0.0;
+	float surface = matter > 1.5 ? 0.5 + 0.5 * (0.32 + 0.18 * bright) : matter > 0.5 ? 0.5 * 0.55 : 0.0;
 #ifdef PBR_PACK
 	// a resource pack that says what its blocks are made of is taken at its word
 	vec4 told = texture(specular, uv);

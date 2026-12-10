@@ -51,7 +51,9 @@ vec3 sheenOf(vec3 albedo, vec3 n, vec3 dir, vec3 sunDir, vec2 lm, float shade, f
 	// the sky in it: rough things only catch it at a glance, and under a roof or in a corner there is little to catch
 	vec3 seen = reflect(dir, n);
 	vec3 edge = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * smooth_ * smooth_;
-	vec3 sky = airSeen(seen, sunDir) * edge * lm.y * lm.y * corner * (0.25 + 0.75 * smooth_);
+	// a rough surface sees a blur of the air, more of the sky over it than of the one line it faces
+	vec3 air = mix(airSeen(seen, sunDir), airSeen(normalize(seen + n), sunDir), rough * 0.8);
+	vec3 sky = air * edge * lm.y * lm.y * corner * (0.25 + 0.75 * smooth_);
 	// a lamp close by is seen in metal as a warm glint
 	sky += lampColour(lm.x) * f0 * metal * 0.35 * corner;
 	return min(sun, vec3(6.0)) + sky;

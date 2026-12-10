@@ -1,5 +1,6 @@
 {
   "options": [
+    "CLARITY",
     "CORNER_SHADE",
     "FOG_AMOUNT",
     "FOG_HEIGHT",
