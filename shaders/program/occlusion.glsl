@@ -114,7 +114,7 @@ void main() {
 		shutWide += smoothstep(0.05, 0.4, surface.z - probe.z) * close;
 		weightWide += 1.0;
 	}
-	open *= weightWide > 0.0 ? 1.0 - 0.6 * shutWide / weightWide : 1.0;
+	open *= weightWide > 0.0 ? 1.0 - 0.9 * shutWide / weightWide : 1.0;
 	// it thins out with distance, where it would only be a smudge
 	open = mix(open, 1.0, smoothstep(48.0, 96.0, far_));
 	gl_FragData[0] = vec4(open, 0.0, 0.0, 1.0);
