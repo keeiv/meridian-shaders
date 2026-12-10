@@ -29,5 +29,7 @@ option.CORNER_SHADE=Corner shade
 option.CORNER_SHADE.comment=How much the corners of a room, the foot of a wall and the ground under a creature are shut off from the sky. At 0 only the game's own shading of whole blocks is left.
 option.RELIEF=Surface grain
 option.RELIEF.comment=How far the grain of a block's own picture stands out in the light: mortar sinks, stones stand proud, wood shows its rings. At 0 every face is flat.
+option.LAMP_SIDE=Lamp side
+option.LAMP_SIDE.comment=How much a lamp's light comes from one side: the grain turned towards a torch catches more of it, so a lit wall shows its stones. At 0 lamplight falls on everything alike.
 option.PBR_PACK=Material pack
 option.PBR_PACK.comment=Turn on with a resource pack that says what its blocks are made of (labPBR). Its smooth and metal surfaces are then taken at its word.
