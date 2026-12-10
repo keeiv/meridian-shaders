@@ -17,6 +17,7 @@
     "SHADOW_SOFTNESS",
     "VIGNETTE",
     "WATER_LINES",
+    "WET",
     "WOODLAND_FIT"
   ],
   "block_classes": [

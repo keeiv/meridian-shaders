@@ -33,5 +33,7 @@ option.LAMP_SIDE=灯光方向
 option.LAMP_SIDE.comment=灯光从哪一侧照来的程度：朝向火把的纹理接到更多光，被照亮的墙看得出一块块石头。调到 0 灯光平均落在每一处。
 option.CLARITY=清晰度
 option.CLARITY.comment=每样东西和周围拉开多少，像眼睛看东西那样：草地看得出一片片叶子、泥土看得出土块，不再是一整片平滑的颜色。调到 0 画面维持原本的光照。
+option.WET=雨后湿地
+option.WET.comment=雨停后露天的地面会湿一阵子：颜色变深，低洼处映着天空。只在会下雨的地方；调到 0 地面立刻干。
 option.PBR_PACK=材质包
 option.PBR_PACK.comment=搭配会说明方块材质的资源包（labPBR）时再打开。它说光滑或是金属的表面，就照它说的画。

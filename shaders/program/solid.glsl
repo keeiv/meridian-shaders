@@ -111,7 +111,9 @@ vec3 relief(vec3 n, float amount) {
 	float dy = height(uv + vec2(0.0, texel.y)) - height(uv - vec2(0.0, texel.y));
 	vec3 t = normalize(tangent - n * dot(tangent, n));
 	vec3 b = cross(n, t) * handed;
-	float strength = 0.55 * RELIEF * fade * amount;
+	// seen edge-on the grain would stand up like a carpet: it eases off as the face turns away from the eye
+	float facing = abs(dot(n, normalize(-place)));
+	float strength = 0.55 * RELIEF * fade * amount * mix(0.35, 1.0, smoothstep(0.08, 0.45, facing));
 	return normalize(n - (t * dx + b * dy) * strength);
 }
 #endif
