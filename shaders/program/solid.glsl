@@ -51,7 +51,7 @@ void main() {
 	} else if (id == ID_RUST) {
 		glow = 0.2;
 	}
-	if (id == ID_LEAF || id == ID_PLANT) {
+	if (id == ID_LEAF || id == ID_PLANT || id == ID_PLANT_UPPER || id == ID_STILL_GROWTH) {
 		mark = MAT_LEAF;
 	} else if (id == ID_METAL) {
 		matter = 2.0;
