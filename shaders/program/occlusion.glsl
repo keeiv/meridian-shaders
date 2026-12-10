@@ -90,6 +90,31 @@ void main() {
 		weight += 1.0;
 	}
 	float open = weight > 0.0 ? 1.0 - shut / weight : 1.0;
+	// a wider look as well, a few blocks out: the foot of a wall, the far side of a narrow lane and the inside of a room
+	// sit a little deeper in than open ground, which is what keeps a shaded face from reading as one flat sheet
+	float wide = 3.2;
+	float shutWide = 0.0;
+	float weightWide = 0.0;
+	for (int i = 0; i < 5; i++) {
+		float angle = float(i) * 2.39996 + turn + 1.3;
+		float lean = (float(i) + 0.5) / 5.0;
+		vec3 way = normalize(side * cos(angle) * sqrt(1.0 - lean) + other * sin(angle) * sqrt(1.0 - lean) + normal * (0.3 + 0.7 * lean));
+		vec3 probe = view + way * wide * mix(0.35, 1.0, fract(float(i) * 0.618 + bayer4(gl_FragCoord.yx)));
+		vec4 clip = gbufferProjection * vec4(probe, 1.0);
+		vec2 at = clip.xy / clip.w * 0.5 + 0.5;
+		if (at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0) {
+			continue;
+		}
+		float found = texture(depthtex0, at).r;
+		if (found < 0.56) {
+			continue;
+		}
+		vec3 surface = viewAt(at, found);
+		float close = 1.0 - smoothstep(wide * 0.6, wide * 1.6, abs(surface.z - view.z));
+		shutWide += smoothstep(0.05, 0.4, surface.z - probe.z) * close;
+		weightWide += 1.0;
+	}
+	open *= weightWide > 0.0 ? 1.0 - 0.6 * shutWide / weightWide : 1.0;
 	// it thins out with distance, where it would only be a smudge
 	open = mix(open, 1.0, smoothstep(48.0, 96.0, far_));
 	gl_FragData[0] = vec4(open, 0.0, 0.0, 1.0);
