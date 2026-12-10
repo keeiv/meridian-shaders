@@ -1,5 +1,6 @@
 {
   "options": [
+    "CAUSTICS",
     "CLARITY",
     "CORNER_SHADE",
     "FOG_AMOUNT",
@@ -9,7 +10,6 @@
     "LAMP_GLOW",
     "LAMP_SIDE",
     "LAMP_WARMTH",
-    "LIGHT_SHAFTS",
     "MISTINN_FIT",
     "PBR_PACK",
     "RELIEF",
