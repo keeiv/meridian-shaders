@@ -95,7 +95,7 @@ void main() {
 	float held = mix(mix(0.84, 0.94, wood), mix(1.04, 1.08, wood), smoothstep(0.05, 0.55, grey));
 	vec3 graded = mix(vec3(grey), colour, held);
 	// in the valley the shadows are lifted towards lavender rather than slate, and the lights are a touch warmer
-	vec3 slate = graded * vec3(0.90, 1.00, 1.03) + vec3(0.000, 0.006, 0.010);
+	vec3 slate = graded * vec3(0.93, 0.97, 1.03) + vec3(0.002, 0.004, 0.010);
 	vec3 lavender = graded * vec3(0.98, 0.97, 1.04) + vec3(0.008, 0.007, 0.016);
 	vec3 shade = mix(slate, lavender, wood);
 	graded = mix(graded, shade, (1.0 - smoothstep(0.0, 0.5, grey)));
