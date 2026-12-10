@@ -64,8 +64,9 @@ void main() {
 		+ dot(textureLod(colortex0, uv + vec2(step_.x, -step_.y), 4.0).rgb, weigh)
 		+ dot(textureLod(colortex0, uv + vec2(-step_.x, -step_.y), 4.0).rgb, weigh));
 	float here = dot(colour, weigh);
-	colour *= pow(clamp((here + 0.002) / (around + 0.002), 0.6, 1.7), CLARITY);
 	float wood = woodland();
+	// the valley is soft-edged by nature, and keeps a little more of its haze
+	colour *= pow(clamp((here + 0.002) / (around + 0.002), 0.6, 1.7), CLARITY * mix(1.0, 0.75, wood));
 	// the valley's lamps glow a little wider
 	colour += texture(colortex5, uv).rgb * (0.36 + 0.12 * wood) * LAMP_GLOW;
 
