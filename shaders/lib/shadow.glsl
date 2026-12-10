@@ -60,3 +60,22 @@ float sunShadow(vec3 rel, vec3 normal, vec3 lightDir, vec2 pixel) {
 	open /= 8.0;
 	return mix(open, 1.0, smoothstep(shadowDistance * 0.75, shadowDistance * 0.95, len));
 }
+
+// how much of the air between the eye and `rel` stands in the light, 0 to 1: walked in steps through the sun's view,
+// so the gaps in a crown of leaves or between two walls send beams down through the mist
+float litAir(vec3 rel, vec2 pixel) {
+	float reach = min(length(rel), shadowDistance * 0.7);
+	vec3 dir = normalize(rel);
+	vec3 eye = gbufferModelViewInverse[3].xyz;
+	float start = gradientNoise(pixel + 17.0);
+	float lit = 0.0;
+	for (int i = 0; i < 10; i++) {
+		// the steps crowd near the eye, where a beam is seen widest
+		float t = (float(i) + start) / 10.0;
+		vec3 at = dir * reach * t * t + eye;
+		vec4 inShadow = shadowProjection * (shadowModelView * vec4(at, 1.0));
+		vec3 s = shadowBend(inShadow.xyz / inShadow.w) * 0.5 + 0.5;
+		lit += step(s.z - 0.0002, texture(shadowtex0, s.xy).r);
+	}
+	return lit / 10.0;
+}

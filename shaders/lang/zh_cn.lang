@@ -37,5 +37,7 @@ option.WET=雨后湿地
 option.WET.comment=雨停后露天的地面会湿一阵子：颜色变深，低洼处映着天空。只在会下雨的地方；调到 0 地面立刻干。
 option.WAVING=植物随风摆动
 option.WAVING.comment=草和花从根部随风倾斜，树叶在枝头轻轻晃动，下雨时更明显；只在露天的地方。影子也跟着动。
+option.LIGHT_SHAFTS=雾中光束
+option.LIGHT_SHAFTS.comment=阳光穿过树叶缝隙或墙与墙之间时，雾里会出现一道道光。面向太阳时最明显；只在露天的地方。
 option.PBR_PACK=材质包
 option.PBR_PACK.comment=搭配会说明方块材质的资源包（labPBR）时再打开。它说光滑或是金属的表面，就照它说的画。
