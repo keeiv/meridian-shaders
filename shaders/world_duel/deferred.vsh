@@ -2,4 +2,4 @@
 #define OVERWORLD
 #define DUEL
 #define VSH
-#include "/program/deferred.glsl"
+#include "/program/occlusion.glsl"

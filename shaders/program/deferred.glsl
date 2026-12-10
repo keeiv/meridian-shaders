@@ -21,6 +21,7 @@ in vec2 uv;
 #include "/lib/sky.glsl"
 #include "/lib/fog.glsl"
 #include "/lib/light.glsl"
+#include "/lib/surface.glsl"
 #if defined OVERWORLD && defined SHADOWS
 uniform sampler2D shadowtex0;
 #include "/lib/shadow.glsl"
@@ -30,7 +31,29 @@ uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform sampler2D colortex2;
 uniform sampler2D colortex3;
+uniform sampler2D colortex6;
 uniform sampler2D depthtex0;
+
+// the shut-in-ness of the last pass, smoothed over the four by four square its pattern repeats in, but never across
+// an edge: a near thing does not darken the far wall behind it
+float corners(float depth) {
+	vec2 pixel = 1.0 / vec2(viewWidth, viewHeight);
+	vec4 here = gbufferProjectionInverse * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+	float own = here.z / here.w;
+	float sum = 0.0;
+	float weight = 0.0;
+	for (int y = 0; y < 4; y++) {
+		for (int x = 0; x < 4; x++) {
+			vec2 at = uv + (vec2(x, y) - 1.5) * pixel;
+			float d = texture(depthtex0, at).r;
+			vec4 there = gbufferProjectionInverse * vec4(vec3(at, d) * 2.0 - 1.0, 1.0);
+			float w = 1.0 - smoothstep(0.0, 0.25 + abs(own) * 0.02, abs(there.z / there.w - own));
+			sum += texture(colortex6, at).r * w;
+			weight += w;
+		}
+	}
+	return weight > 0.0 ? sum / weight : 1.0;
+}
 
 /* RENDERTARGETS: 0 */
 
@@ -99,7 +122,13 @@ void main() {
 	}
 #endif
 	lm.x = max(lm.x, heldLevel(rel));
-	vec3 colour = lit(albedo, normal, lm, ao, shine, leaf, sunDir, shade);
+	float corner = hand ? 1.0 : corners(depth);
+	vec2 surface = surfaceOf(extra.b);
+	// metal has hardly any colour of its own beyond what it reflects
+	vec3 colour = lit(albedo * (1.0 - 0.7 * surface.y), normal, lm, ao, corner, shine, leaf, sunDir, shade);
+	colour += sheenOf(albedo, normal, dir, sunDir, lm, shade, corner, surface.x, surface.y) * ao;
+	// a leaf with the sun behind it glows through, green and warm
+	colour += albedo * sunLight(sunDir) * leaf * pow(max(dot(dir, lightDir), 0.0), 5.0) * 0.55 * shade * smoothstep(0.3, 0.8, lm.y);
 	if (!hand) {
 		colour = withMist(colour, rel, sunDir, lm.x);
 	}

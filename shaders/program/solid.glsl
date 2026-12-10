@@ -12,10 +12,18 @@ out vec4 tint;
 out vec3 normal;
 out float mark;
 out float glow;
+out float matter;
+#ifdef TERRAIN
+out vec3 tangent;
+out float handed;
+out vec4 tile;
+#endif
 
 uniform mat4 gbufferModelViewInverse;
 #ifdef TERRAIN
 in vec2 mc_Entity;
+in vec4 at_tangent;
+in vec2 mc_midTexCoord;
 #endif
 
 void main() {
@@ -25,6 +33,7 @@ void main() {
 	normal = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
 	mark = MAT_LIT;
 	glow = 0.0;
+	matter = 0.0;
 #ifdef TERRAIN
 	int id = int(mc_Entity.x + 0.5);
 	if (id == ID_GLOW || id == ID_LAVA) {
@@ -38,7 +47,16 @@ void main() {
 	}
 	if (id == ID_LEAF) {
 		mark = MAT_LEAF;
+	} else if (id == ID_METAL) {
+		matter = 2.0;
+	} else if (id == ID_POLISHED) {
+		matter = 1.0;
 	}
+	tangent = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * at_tangent.xyz));
+	handed = at_tangent.w < 0.0 ? -1.0 : 1.0;
+	// the block's own picture in the atlas: its middle and how far it reaches, the same at every corner of a face
+	vec2 mid = (gl_TextureMatrix[0] * vec4(mc_midTexCoord, 0.0, 1.0)).xy;
+	tile = vec4(mid, abs(uv - mid));
 #endif
 #ifdef HAND
 	mark = MAT_HAND;
@@ -54,9 +72,46 @@ in vec4 tint;
 in vec3 normal;
 in float mark;
 in float glow;
+in float matter;
+#ifdef TERRAIN
+in vec3 tangent;
+in float handed;
+in vec4 tile;
+#endif
 
 uniform sampler2D gtexture;
 uniform float alphaTestRef;
+#ifdef PBR_PACK
+uniform sampler2D specular;
+#endif
+#ifdef TERRAIN
+uniform ivec2 atlasSize;
+
+float height(vec2 at) {
+	// light is high and dark is low, read from the block's own picture and never from its neighbour's in the atlas
+	at = clamp(at, tile.xy - tile.zw + 0.5 / vec2(atlasSize), tile.xy + tile.zw - 0.5 / vec2(atlasSize));
+	vec4 c = textureLod(gtexture, at, 0.0);
+	return dot(c.rgb, vec3(0.30, 0.55, 0.15)) * c.a;
+}
+
+// the face's normal tilted by the grain of its picture: mortar sinks, stones stand out, wood shows its rings
+vec3 relief(vec3 n) {
+	vec2 texel = 1.0 / vec2(atlasSize);
+	// how many texels a pixel covers: past one the grain is finer than the screen and would only shimmer
+	vec2 span = fwidth(uv) * vec2(atlasSize);
+	float fade = 1.0 - smoothstep(0.6, 1.6, max(span.x, span.y));
+	if (fade <= 0.0 || RELIEF <= 0.0 || tile.z <= 0.0) {
+		return n;
+	}
+	float h = height(uv);
+	float dx = height(uv + vec2(texel.x, 0.0)) - height(uv - vec2(texel.x, 0.0));
+	float dy = height(uv + vec2(0.0, texel.y)) - height(uv - vec2(0.0, texel.y));
+	vec3 t = normalize(tangent - n * dot(tangent, n));
+	vec3 b = cross(n, t) * handed;
+	float strength = 0.55 * RELIEF * fade;
+	return normalize(n - (t * dx + b * dy) * strength);
+}
+#endif
 #ifdef ENTITY
 uniform vec4 entityColor;
 #endif
@@ -98,10 +153,26 @@ void main() {
 	}
 	// every alpha is 1: some of these are drawn with blending on, and a mark must not be blended away
 	gl_FragData[0] = vec4(albedo, 1.0);
-	gl_FragData[1] = vec4(normalize(normal) * 0.5 + 0.5, 1.0);
+	vec3 n = normalize(normal);
+#ifdef TERRAIN
+	// lamps and leaves keep their faces flat: a lamp's grain is its light, and a leaf is too thin to have any
+	if (glow < 0.5 && mark != MAT_LEAF) {
+		n = relief(n);
+	}
+#endif
+	gl_FragData[1] = vec4(n * 0.5 + 0.5, 1.0);
 	// the third number holds either how much it shines (upper half) or what kind of matter it is (lower half)
 	gl_FragData[2] = vec4(lm, shine > 0.0 ? 0.5 + shine * 0.5 : kind * 0.4, 1.0);
-	gl_FragData[3] = vec4(ao, mark / 255.0, 0.0, 1.0);
+	// how smooth it is and whether it is metal, packed as surface.glsl reads it
+	float surface = matter > 1.5 ? 0.5 + 0.5 * (0.45 + 0.25 * bright) : matter > 0.5 ? 0.5 * 0.55 : 0.0;
+#ifdef PBR_PACK
+	// a resource pack that says what its blocks are made of is taken at its word
+	vec4 told = texture(specular, uv);
+	if (told.r > 0.0 || told.g > 0.0) {
+		surface = told.g > 0.898 ? 0.5 + 0.5 * told.r : 0.5 * told.r;
+	}
+#endif
+	gl_FragData[3] = vec4(ao, mark / 255.0, surface, 1.0);
 }
 
 #endif

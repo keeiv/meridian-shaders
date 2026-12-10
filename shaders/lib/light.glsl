@@ -22,8 +22,9 @@ float heldLevel(vec3 rel) {
 	return clamp((held - length(rel)) / 15.0, 0.0, 1.0);
 }
 
-// albedo is linear; lm is (lamp, sky) in 0..1; sunShade is 1 in sun, 0 in shadow
-vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float glow, float leaf, vec3 sunDir, float sunShade) {
+// albedo is linear; lm is (lamp, sky) in 0..1; ao is the game's shading of whole blocks, corner how shut in by what
+// stands close (1 open); sunShade is 1 in sun, 0 in shadow
+vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float corner, float glow, float leaf, vec3 sunDir, float sunShade) {
 	vec3 lightDir = sunDir.y > -0.04 ? sunDir : -sunDir;
 	float facing = dot(normal, lightDir);
 	// leaves and grass let some light through from behind
@@ -38,8 +39,17 @@ vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float glow, float leaf, ve
 	float skyOpen = lm.y * lm.y;
 #endif
 	vec3 direct = sunLight(sunDir) * lambert * sunShade * smoothstep(0.0, 0.25, lm.y);
+	vec3 sky = skyLight(sunDir);
+#if !defined NETHER && !defined END && !defined DUEL
+	// the sky is not one colour: a face turned to the horizon takes the haze's hue, one turned up the zenith's, and one
+	// towards a low sun its warmth; only the hue moves, the sky's light on it stays as much
+	vec3 side = farColour(normalize(vec3(normal.x, 0.0, normal.z) + vec3(0.0001, 0.0, 0.0)), sunDir);
+	vec3 weigh = vec3(0.30, 0.55, 0.15);
+	vec3 sideSky = side * dot(sky, weigh) / max(dot(side, weigh), 0.0001);
+	sky = mix(sky, sideSky, (1.0 - abs(normal.y)) * 0.55);
+#endif
 	// the sky lights from above more than from below
-	vec3 ambient = skyLight(sunDir) * skyOpen * (0.58 + 0.42 * normal.y);
+	vec3 ambient = sky * skyOpen * (0.58 + 0.42 * normal.y);
 	// sunlit ground throws a little warm light back up at walls and undersides
 	ambient += sunLight(sunDir) * vec3(0.92, 0.80, 0.62) * 0.085 * skyOpen * (0.62 - 0.38 * normal.y);
 	vec3 lamp = lampColour(lm.x);
@@ -57,6 +67,9 @@ vec3 lit(vec3 albedo, vec3 normal, vec2 lm, float ao, float glow, float leaf, ve
 	// nothing in the valley goes quite black, not even under a roof at night
 	least += vec3(0.010, 0.013, 0.024) * woodland();
 	// corners close in on the sky more than on the sun
-	vec3 total = (direct * (0.55 + 0.45 * ao) + (ambient + least) * ao * ao) + lamp * (0.45 + 0.55 * ao);
+	// what stands close shuts out most of the sky, much of a lamp and only a little of the sun
+	corner = pow(clamp(corner, 0.0, 1.0), CORNER_SHADE);
+	vec3 total = direct * (0.55 + 0.45 * ao) * (0.75 + 0.25 * corner) + (ambient + least) * ao * ao * corner
+		+ lamp * (0.45 + 0.55 * ao) * (0.35 + 0.65 * corner);
 	return albedo * total + albedo * glow * 2.6;
 }

@@ -1,5 +1,6 @@
 {
   "options": [
+    "CORNER_SHADE",
     "FOG_AMOUNT",
     "FOG_HEIGHT",
     "GRADE",
@@ -7,6 +8,8 @@
     "LAMP_GLOW",
     "LAMP_WARMTH",
     "MISTINN_FIT",
+    "PBR_PACK",
+    "RELIEF",
     "SEA_LEVEL",
     "SHADOWS",
     "SHADOW_SOFTNESS",
@@ -21,7 +24,9 @@
     "10010 ID_WATER",
     "10020 ID_LEAF",
     "10030 ID_SALT",
-    "10031 ID_RUST"
+    "10031 ID_RUST",
+    "10040 ID_METAL",
+    "10041 ID_POLISHED"
   ],
   "entries": [
     "world-1/composite.fsh",
@@ -30,6 +35,8 @@
     "world-1/composite1.vsh",
     "world-1/deferred.fsh",
     "world-1/deferred.vsh",
+    "world-1/deferred1.fsh",
+    "world-1/deferred1.vsh",
     "world-1/final.fsh",
     "world-1/final.vsh",
     "world-1/gbuffers_armor_glint.fsh",
@@ -80,6 +87,8 @@
     "world0/composite1.vsh",
     "world0/deferred.fsh",
     "world0/deferred.vsh",
+    "world0/deferred1.fsh",
+    "world0/deferred1.vsh",
     "world0/final.fsh",
     "world0/final.vsh",
     "world0/gbuffers_armor_glint.fsh",
@@ -132,6 +141,8 @@
     "world1/composite1.vsh",
     "world1/deferred.fsh",
     "world1/deferred.vsh",
+    "world1/deferred1.fsh",
+    "world1/deferred1.vsh",
     "world1/final.fsh",
     "world1/final.vsh",
     "world1/gbuffers_armor_glint.fsh",
@@ -182,6 +193,8 @@
     "world_duel/composite1.vsh",
     "world_duel/deferred.fsh",
     "world_duel/deferred.vsh",
+    "world_duel/deferred1.fsh",
+    "world_duel/deferred1.vsh",
     "world_duel/final.fsh",
     "world_duel/final.vsh",
     "world_duel/gbuffers_armor_glint.fsh",
