@@ -59,8 +59,9 @@ float corners(float depth) {
 	return weight > 0.0 ? sum / weight : 1.0;
 }
 
-// light the mist takes from the sun where it is not shaded: strongest looking towards the sun; indoors only what comes
-// in through a window or a hole in the roof, which the sun's own view already tells apart
+// what the sun's light in the air between here and the eye is worth once the shade is counted: the air in a crown's or
+// a wall's shadow gives back the light the mist would have taken, so beams stand out between darker air, while air
+// that is all in the sun stays nearly as the mist left it; strongest looking towards the sun
 vec3 beams(vec3 rel, vec3 dir, vec3 sunDir) {
 #if defined OVERWORLD && defined SHADOWS
 	vec3 lightDir = sunDir.y > -0.04 ? sunDir : -sunDir;
@@ -73,7 +74,9 @@ vec3 beams(vec3 rel, vec3 dir, vec3 sunDir) {
 	float mist = mistAmount(dir * reach, sunDir) + (1.0 - exp(-reach * 0.0035));
 	float towards = max(dot(dir, lightDir), 0.0);
 	float phase = 0.04 + 0.30 * pow(towards, 4.0) + 0.40 * pow(towards, 24.0);
-	return sunLight(sunDir) * vec3(1.0, 0.90, 0.76) * litAir(rel, gl_FragCoord.xy) * mist * phase * open * LIGHT_SHAFTS;
+	// what the game's own fog, blindness or darkness hides, it hides here too
+	float hidden = (1.0 - gameFog(length(rel))) * (1.0 - blindness) * (1.0 - 0.6 * darknessFactor);
+	return sunLight(sunDir) * vec3(1.0, 0.90, 0.76) * (litAir(rel, gl_FragCoord.xy) - 0.85) * mist * phase * open * hidden * LIGHT_SHAFTS;
 #else
 	return vec3(0.0);
 #endif
@@ -102,7 +105,10 @@ void main() {
 			// mist, coloured by the hour, and only a breath of the sky behind it is left
 			sky = mix(sky, valleyMist(dir, sunDir), 0.96);
 		}
-		sky += beams(dir * 256.0, dir, sunDir);
+
+		if (isEyeInWater == 0 && !(woodland() > 0.5 && fogEnd < WOODLAND_MIST)) {
+			sky = max(sky + beams(dir * 256.0, dir, sunDir), vec3(0.0));
+		}
 		// whatever a mod drew into the sky stays on top of it
 		gl_FragData[0] = vec4(sky + (mark == MAT_DONE ? first.rgb : vec3(0.0)), 1.0);
 		return;
@@ -167,7 +173,7 @@ void main() {
 	// a leaf with the sun behind it glows through, green and warm
 	colour += albedo * sunLight(sunDir) * leaf * pow(max(dot(dir, lightDir), 0.0), 5.0) * 0.55 * shade * smoothstep(0.3, 0.8, lm.y);
 	if (!hand) {
-		colour = withMist(colour, rel, sunDir, lm.x) + beams(rel, dir, sunDir);
+		colour = max(withMist(colour, rel, sunDir, lm.x) + beams(rel, dir, sunDir), vec3(0.0));
 	}
 	gl_FragData[0] = vec4(colour, 1.0);
 }
