@@ -82,6 +82,10 @@ void main() {
 	float bright = smoothstep(-0.10, 0.28, height) * smoothstep(0.0, 0.75, float(eyeBrightnessSmooth.y) / 240.0);
 	float exposure = mix(0.74, 0.40, bright);
 	exposure *= 1.0 - 0.20 * smoothstep(0.55, 1.0, float(eyeBrightnessSmooth.x) / 240.0);
+	// a whole view of white sand, salt or snow closes the eye a little more, so the pale ground keeps its grain instead
+	// of reading as paper; an ordinary view is never touched, and a dark one never opened
+	float whole_ = dot(textureLod(colortex0, vec2(0.5), 12.0).rgb, vec3(0.2126, 0.7152, 0.0722)) * exposure;
+	exposure *= clamp(pow(0.22 / max(whole_, 0.0001), 0.5), 0.75, 1.0);
 #endif
 	colour *= exposure;
 	// pressed partly by brightness alone, so a bright surface keeps its own colour instead of bleaching
