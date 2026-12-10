@@ -22,9 +22,14 @@ out vec3 place;
 
 uniform mat4 gbufferModelViewInverse;
 #ifdef TERRAIN
+uniform mat4 gbufferModelView;
+uniform vec3 cameraPosition;
+uniform float frameTimeCounter;
+uniform float rainStrength;
 in vec2 mc_Entity;
 in vec4 at_tangent;
 in vec2 mc_midTexCoord;
+#include "/lib/wind.glsl"
 #endif
 
 void main() {
@@ -46,7 +51,7 @@ void main() {
 	} else if (id == ID_RUST) {
 		glow = 0.2;
 	}
-	if (id == ID_LEAF) {
+	if (id == ID_LEAF || id == ID_PLANT) {
 		mark = MAT_LEAF;
 	} else if (id == ID_METAL) {
 		matter = 2.0;
@@ -59,11 +64,17 @@ void main() {
 	vec2 mid = (gl_TextureMatrix[0] * vec4(mc_midTexCoord, 0.0, 1.0)).xy;
 	tile = vec4(mid, abs(uv - mid));
 	place = mat3(gbufferModelViewInverse) * (gl_ModelViewMatrix * gl_Vertex).xyz;
+	vec3 push = sway(place + gbufferModelViewInverse[3].xyz + cameraPosition, id, gl_MultiTexCoord0.y < mc_midTexCoord.y ? 1.0 : 0.0, lm.y);
 #endif
 #ifdef HAND
 	mark = MAT_HAND;
 #endif
 	gl_Position = ftransform();
+#ifdef TERRAIN
+	if (dot(push, push) > 0.0) {
+		gl_Position = gl_ProjectionMatrix * (gbufferModelView * vec4(place + gbufferModelViewInverse[3].xyz + push, 1.0));
+	}
+#endif
 }
 
 #else

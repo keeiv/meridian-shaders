@@ -12,6 +12,7 @@
 #define LAMP_SIDE 1.0 // [0.0 0.5 1.0 1.5]
 #define CLARITY 0.30 // [0.00 0.15 0.30 0.45 0.60]
 #define WET 1.0 // [0.0 0.5 1.0]
+#define WAVING
 #define LAMP_WARMTH 1.0 // [0.6 0.8 1.0 1.2]
 #define LAMP_GLOW 1.0 // [0.0 0.5 1.0 1.5 2.0]
 #define WATER_LINES
@@ -32,6 +33,8 @@
 #ifdef WOODLAND_FIT
 #endif
 #ifdef PBR_PACK
+#endif
+#ifdef WAVING
 #endif
 
 const int shadowMapResolution = 2048; // [1024 2048 3072 4096]
@@ -55,6 +58,7 @@ const float PI = 3.14159265;
 #define ID_FLAME 10003
 #define ID_WATER 10010
 #define ID_LEAF 10020
+#define ID_PLANT 10021
 #define ID_SALT 10030
 #define ID_RUST 10031
 #define ID_METAL 10040
