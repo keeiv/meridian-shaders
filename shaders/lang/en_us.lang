@@ -35,5 +35,7 @@ option.CLARITY=Clarity
 option.CLARITY.comment=How far each thing is set apart from what lies around it, as the eye does: grass shows its blades and soil its clods instead of one smooth colour. At 0 the picture is left as lit.
 option.WET=Wet ground
 option.WET.comment=After rain the open ground stays wet for a while: darker, with the sky lying in its hollows. Only where rain falls; at 0 the ground dries at once.
+option.WAVING=Wind in plants
+option.WAVING.comment=Grass and flowers lean from their foot and leaves stir where they hang, more in rain; only out in the open. Their shadows move with them.
 option.PBR_PACK=Material pack
 option.PBR_PACK.comment=Turn on with a resource pack that says what its blocks are made of (labPBR). Its smooth and metal surfaces are then taken at its word.
