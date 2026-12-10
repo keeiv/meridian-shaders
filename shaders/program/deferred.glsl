@@ -59,17 +59,18 @@ float corners(float depth) {
 	return weight > 0.0 ? sum / weight : 1.0;
 }
 
-// light the mist takes from the sun where it is not shaded: strongest looking towards the sun, and only out under the
-// sky
+// light the mist takes from the sun where it is not shaded: strongest looking towards the sun; indoors only what comes
+// in through a window or a hole in the roof, which the sun's own view already tells apart
 vec3 beams(vec3 rel, vec3 dir, vec3 sunDir) {
 #if defined OVERWORLD && defined SHADOWS
 	vec3 lightDir = sunDir.y > -0.04 ? sunDir : -sunDir;
-	float open = smoothstep(0.1, 0.7, eyeBrightnessSmooth.y / 240.0);
-	if (LIGHT_SHAFTS <= 0.0 || open <= 0.0 || isEyeInWater != 0) {
+	float open = 0.5 + 0.5 * smoothstep(0.1, 0.7, eyeBrightnessSmooth.y / 240.0);
+	if (LIGHT_SHAFTS <= 0.0 || isEyeInWater != 0) {
 		return vec3(0.0);
 	}
 	float reach = min(length(rel), shadowDistance * 0.7);
-	float mist = mistAmount(dir * reach, sunDir);
+	// clear air still scatters a little, so a beam shows even on a dry morning; the mist adds to it
+	float mist = mistAmount(dir * reach, sunDir) + (1.0 - exp(-reach * 0.0035));
 	float towards = max(dot(dir, lightDir), 0.0);
 	float phase = 0.04 + 0.30 * pow(towards, 4.0) + 0.40 * pow(towards, 24.0);
 	return sunLight(sunDir) * vec3(1.0, 0.90, 0.76) * litAir(rel, gl_FragCoord.xy) * mist * phase * open * LIGHT_SHAFTS;
