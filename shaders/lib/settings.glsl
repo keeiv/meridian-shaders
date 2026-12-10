@@ -60,6 +60,8 @@ const float PI = 3.14159265;
 #define ID_WATER 10010
 #define ID_LEAF 10020
 #define ID_PLANT 10021
+#define ID_STILL_GROWTH 10022
+#define ID_PLANT_UPPER 10023
 #define ID_SALT 10030
 #define ID_RUST 10031
 #define ID_METAL 10040

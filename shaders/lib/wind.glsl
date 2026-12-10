@@ -8,7 +8,8 @@
 // corners of a plant's picture; open how much sky it is under
 vec3 sway(vec3 place, int id, float top, float open) {
 #ifdef WAVING
-	float plant = id == ID_PLANT ? top : 0.0;
+	// a two-block plant bends as one: its upper half starts where the lower one's top has gone
+	float plant = id == ID_PLANT ? top : id == ID_PLANT_UPPER ? 1.0 + top : 0.0;
 	float leaf = id == ID_LEAF ? 1.0 : 0.0;
 	float reach = (plant * 0.085 + leaf * 0.028) * open * (1.0 + 0.8 * rainStrength);
 	if (reach <= 0.0) {
