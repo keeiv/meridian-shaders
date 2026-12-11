@@ -111,7 +111,7 @@ There is no `.clang-format`: it does not know the rules here, and what it format
 - **Art made by a script is judged case by case.** Pixel art placed cell by cell by a script, or a generated noise texture, is taken or not by the team on how it looks.
 - The README's photographs are taken in the game under this pack, unedited and not composited. When replacing one, use the same world and say the hour and the weather.
 - Commit finished work only (PNG, JPG); the files it was drawn or generated from stay out of the repository.
-- **Art from anyone outside the developers and the core team is reviewed by hand.** When a pull request carries art, CI labels it `needs-art-review` and blocks the merge until a team member approves the pull request at its latest commit. Keep "Allow edits by maintainers" ticked. Where the art does not pass, the code is merged as usual and the art is taken out of the pull request.
+- **Art from anyone outside the developers and the core team is reviewed by hand.** When a pull request carries art, the Art review check blocks the merge until a team member approves the pull request at its latest commit. Keep "Allow edits by maintainers" ticked. Where the art does not pass, the code is merged as usual and the art is taken out of the pull request.
 
 ## Checks
 
@@ -176,8 +176,6 @@ Every pull request has three more checks (`.github/workflows/contribution.yml`):
 - **Art review**: art from anyone outside the developers and the core team needs a team member's approval at the pull request's latest commit.
 - **AI disclosure**: an outside contributor ticks one box under "AI assistance" in the pull request description.
 - **Co-authors**: every co-author named in a commit message is a person's GitHub account.
-
-An outside pull request with no linked issue is labelled `no-linked-issue` and looked at later; it is not blocked.
 
 ### About the check messages
 
