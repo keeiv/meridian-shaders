@@ -67,7 +67,8 @@ void main() {
 	float here = dot(colour, weigh);
 	float wood = woodland();
 	// the valley is soft-edged by nature, and keeps a little more of its haze
-	colour *= pow(clamp((here + 0.002) / (around + 0.002), 0.6, 1.7), CLARITY * mix(1.0, 0.75, wood));
+	float ratio = (here + 0.002) / (around + 0.002);
+	colour *= pow(clamp(ratio, 0.6, 1.7), CLARITY * mix(1.0, 0.75, wood));
 	// the valley's lamps glow a little wider
 	colour += texture(colortex5, uv).rgb * (0.36 + 0.12 * wood) * LAMP_GLOW;
 
@@ -110,6 +111,9 @@ void main() {
 	colour = pow(max(colour, vec3(0.0)), vec3(1.0 / 2.2));
 	// a little more separation between light and shade than the curve alone gives
 	colour = mix(colour, colour * colour * (3.0 - 2.0 * colour), mix(0.22, 0.12, wood) * GRADE);
+	// the curve's shoulder flattens what is nearly white, and snow, sand and pale stone came out as one smooth sheet:
+	// near the top the grain of the surface is laid back on, held small so the edge of a shadow never rings
+	colour *= pow(clamp(ratio, 0.86, 1.14), 1.6 * CLARITY * smoothstep(0.55, 0.92, dot(colour, weigh)));
 
 	vec2 mid = uv - 0.5;
 #ifdef DUEL
