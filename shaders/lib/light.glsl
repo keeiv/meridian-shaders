@@ -7,7 +7,8 @@
 vec3 lampColour(float level) {
 	// the game dims a lamp one step a block, so a torch-lit room never falls far: the curve is steep at the
 	// top, where a room lives, so that the wall beside the torch and the far corner are not lit alike
-	float reach = pow(level, 2.2) * (0.42 + 0.58 * level);
+	// steep enough that a torch on open ground leaves a pool and not an even wash out to its last step
+	float reach = pow(level, 2.7) * (0.42 + 0.58 * level);
 	// pale and warm beside the flame, deep amber where the light gives out
 	vec3 warm = mix(vec3(1.0, 0.46, 0.15), vec3(1.0, 0.70, 0.40), level * level);
 	// the valley's lamps are honey rather than flame
