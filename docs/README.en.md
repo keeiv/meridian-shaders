@@ -115,6 +115,9 @@ Everything is in the game's shader pack settings, described in English, Traditio
 | Lamp warmth | How amber the light of lamps and fires is. | 1.0 |
 | Lamp glow | The halo a light throws into the mist. | 1.0 |
 | Water lines | Long level streaks of light on open water. | on |
+| Wet ground | Rain darkens the ground and gives it a little shine; it dries slowly afterwards. | 1.0 |
+| Wind in plants | Grass, flowers and leaves sway in the wind, and their shadows sway with them. | on |
+| Light under water | Sunlight casts a shifting net of light on the sea floor when you dive. | 1.0 |
 | Colour | How far the picture is drawn towards slate and teal; at 0 the colours are the game's own. | 1.0 |
 | Grain, dark corners | The two parts of the finish. | 1.0 |
 | Fit for Mistinn: Exile | See the next section. | on |
